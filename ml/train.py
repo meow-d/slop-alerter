@@ -35,7 +35,9 @@ if __name__ == "__main__":
     )
 
     model.save_model("model.bin")
-    print(f"Saved model.bin ({len(train)} train, {len(valid)} valid)")
+    model.quantize(input="train.ft", retrain=True)
+    model.save_model("model.ftz")
+    print(f"Saved model.bin + model.ftz ({len(train)} train, {len(valid)} valid)")
 
     n, p, r = model.test("valid.ft")
     print(f"Validation: P={p:.4f} R={r:.4f} ({n} samples)")
