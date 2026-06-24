@@ -3,12 +3,16 @@ lightweight ai content detection as classification task in browser extension
 
 ## todo
 - [ ] ml
-  - [ ] download selected datasets
-  - [ ] standardize all dataset into one jsonl
-  - [ ] dedup
-  - [ ] train fasttext model
-  - [ ] future: add more datasets
+  - [x] download selected datasets
+  - [x] standardize all dataset into one jsonl
+  - [x] dedup
+  - [x] train fasttext model
+  - [x] future: add more datasets
 - [ ] extension
+  - [ ] setup
+  - [ ] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
+  - [ ] select to analyze
+  - [ ] auto analyze all text
 
 ## folder structure
 - ml/ - uv python project
