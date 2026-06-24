@@ -9,15 +9,17 @@ lightweight ai content detection as classification task in browser extension
   - [x] train fasttext model
   - [x] future: add more datasets
 - [ ] extension
-  - [ ] setup
+  - [x] setup
   - [ ] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
-  - [ ] select to analyze
+  - [x] select to analyze
   - [ ] auto analyze all text
 
 ## folder structure
 - ml/ - uv python project
   - dataset/
 - extension/ - pnpm js project
+  - src/ - source files
+  - dist/ - built extension (load this in chrome://extensions)
 
 ## extension
 - select > rightclick makes a popup that analyzes
@@ -40,7 +42,7 @@ needs to be lightweight
 - lrrrrrrrrrr/LLMTrace_detection
   - SELECTED
 - yaful/MAGE
-  - for FUTURE
+  - SELECTED
 - artem9k/ai-text-detection-pile
   - ai stuff is mostly gpt-3/gpt-j/chatgpt, severely outdated, will probably miss claude slop (which dominates reddit)
 
@@ -56,10 +58,10 @@ preprocess to remove all tool calls and reasoning, only leaving user facing ai o
 - wikimedia/wikipedia
   - so that ai doesn't confuse encyclopedic tone with ai?
   - very small subset
-  - for FUTURE
+  - SELECTED
 
 - https://huggingface.co/datasets/enryu43/twitter100m_tweets
-  - for FUTURE
+  - SELECTED
 
 - https://www.kaggle.com/datasets/smagnan/1-million-reddit-comments-from-40-subreddits
   - for FUTURE

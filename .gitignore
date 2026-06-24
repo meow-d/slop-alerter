@@ -1,1 +1,8 @@
 .letta
+ml/dataset/
+ml/*.bin
+ml/*.ftz
+ml/*.ft
+ml/data.jsonl
+extension/node_modules/
+extension/dist/
