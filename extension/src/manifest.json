@@ -3,7 +3,7 @@
   "name": "Slop Classifier",
   "version": "0.1.0",
   "description": "Detect AI-generated text using fasttext",
-  "permissions": ["contextMenus", "activeTab", "offscreen", "scripting"],
+  "permissions": ["contextMenus", "activeTab"],
   "background": {
     "service_worker": "background.js"
   },
@@ -14,12 +14,9 @@
       "css": ["content.css"]
     }
   ],
-  "action": {
-    "default_popup": "popup.html"
-  },
   "web_accessible_resources": [
     {
-      "resources": ["offscreen.html", "fasttext/**", "model.bin"],
+      "resources": ["worker.js", "fasttext/**", "model.bin"],
       "matches": ["<all_urls>"]
     }
   ],

@@ -1,4 +1,38 @@
 .slop-highlight {
-  background-color: #ffff00;
   background-color: rgba(255, 255, 0, 0.4);
 }
+
+.slop-popup {
+  position: absolute;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font: 14px sans-serif;
+}
+
+.slop-label {
+  font-weight: bold;
+}
+.slop-ai { color: #c62828; }
+.slop-human { color: #2e7d32; }
+
+.slop-confidence {
+  color: #666;
+}
+
+.slop-close {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #999;
+  padding: 0 2px;
+  line-height: 1;
+}
+.slop-close:hover { color: #333; }

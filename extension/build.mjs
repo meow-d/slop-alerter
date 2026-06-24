@@ -1,6 +1,6 @@
 /**
  * Build script — copies source + fasttext.wasm dist + model to dist/.
- * No bundler needed; the offscreen document uses ES modules directly.
+ * No bundler needed; the web worker uses ES modules directly.
  */
 import { copyFileSync, cpSync, mkdirSync, existsSync } from "fs";
 
@@ -10,25 +10,19 @@ const FT = "node_modules/fasttext.wasm/dist";
 
 mkdirSync(`${DIST}/fasttext/core`, { recursive: true });
 
-// source files
 for (const f of [
   "manifest.json",
   "background.js",
   "content.js",
   "content.css",
-  "popup.html",
-  "popup.js",
-  "offscreen.html",
-  "offscreen.js",
+  "worker.js",
 ]) {
   copyFileSync(`${SRC}/${f}`, `${DIST}/${f}`);
 }
 
-// fasttext.wasm runtime files (skip the default language model)
 copyFileSync(`${FT}/index.mjs`, `${DIST}/fasttext/index.mjs`);
 cpSync(`${FT}/core`, `${DIST}/fasttext/core`, { recursive: true });
 
-// trained model — prefer quantized .ftz (much smaller for browser extension)
 const ftzPath = "../ml/model.ftz";
 const binPath = "../ml/model.bin";
 if (existsSync(ftzPath)) {
