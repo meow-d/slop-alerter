@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Slop Classifier",
+  "version": "0.1.0",
+  "description": "Detect AI-generated text using fasttext",
+  "permissions": ["contextMenus", "activeTab", "offscreen", "scripting"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["offscreen.html", "fasttext/**", "model.bin"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
