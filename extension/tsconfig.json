@@ -7,7 +7,8 @@
     "lib": ["ES2022", "DOM"],
     "noEmit": true,
     "skipLibCheck": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "types": ["chrome"]
   },
   "include": ["src", "test"]
 }

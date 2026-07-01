@@ -10,9 +10,9 @@ lightweight ai content detection as classification task in browser extension
   - [x] future: add more datasets
 - [ ] extension
   - [x] setup
-  - [ ] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
+  - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
   - [x] select to analyze
-  - [ ] auto analyze all text
+  - [ ] auto analyze text
 
 ## folder structure
 - ml/ - uv python project
@@ -23,8 +23,9 @@ lightweight ai content detection as classification task in browser extension
 
 ## extension
 - select > rightclick makes a popup that analyzes
-- TODO text to analyze
+- text to analyze
   - social media posts css class + messages + auto blog detection
+    - chosen
   - all text longer than x characters
   - all text
 - visualization

@@ -3,6 +3,32 @@ const DEBUG = __DEV__;
 
 const HIGHLIGHT_CLASS = "slop-highlight";
 
+function toMarkdown(el: Element): string {
+  function walk(node: Node): string {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    const e = node as Element;
+    const tag = e.tagName.toLowerCase();
+    const inner = Array.from(e.childNodes).map(walk).join("");
+    switch (tag) {
+      case "h1": return `# ${inner}\n`;
+      case "h2": return `## ${inner}\n`;
+      case "h3": return `### ${inner}\n`;
+      case "h4": case "h5": case "h6": return `#### ${inner}\n`;
+      case "strong": case "b": return `**${inner}**`;
+      case "em": case "i": return `*${inner}*`;
+      case "code": return `\`${inner}\``;
+      case "pre": return `\`\`\`\n${inner}\n\`\`\`\n`;
+      case "li": return `- ${inner}\n`;
+      case "p": case "div": case "section": case "article": return `${inner}\n`;
+      case "br": return "\n";
+      case "script": case "style": return "";
+      default: return inner;
+    }
+  }
+  return walk(el).replace(/\n{3,}/g, "\n\n").trim();
+}
+
 type Prediction = { label: "ai" | "human"; confidence: number };
 
 function predict(text: string): Promise<Prediction> {
@@ -52,7 +78,7 @@ function extractTextBlocks(): Element[][] {
   let current: Element[] = [];
   for (const p of Array.from(document.querySelectorAll("p, article, section, div"))) {
     const text = p.textContent?.trim() ?? "";
-    if (!text || text.length < 50) continue;
+    if (text.length < 50) continue;
     if (current.length && current[current.length - 1].nextElementSibling === p) {
       current.push(p);
     } else {
@@ -84,7 +110,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
     let aiCount = 0;
     let done = 0;
     blocks.forEach((elements) => {
-      const text = elements.map((e) => e.textContent).join("\n\n");
+      const text = elements.map(toMarkdown).join("\n\n");
       predict(text).then(({ label }) => {
         if (label === "ai") {
           aiCount++;
