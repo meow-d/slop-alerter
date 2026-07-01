@@ -13,7 +13,7 @@ const mockPredict = vi.fn(() => ({
 }));
 const mockLoadModel = vi.fn(async () => ({ predict: mockPredict }));
 
-vi.mock("../src/fasttext/main/common.mjs", () => ({
+vi.mock("fasttext.wasm.js/dist/main/common.mjs", () => ({
   getFastTextClass: vi.fn(async () => class { loadModel = mockLoadModel; }),
   getFastTextModule: vi.fn(async () => ({})),
 }));

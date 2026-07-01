@@ -1,4 +1,4 @@
-import { getFastTextClass, getFastTextModule } from "./fasttext/main/common.mjs";
+import { getFastTextClass, getFastTextModule } from "fasttext.wasm.js/dist/main/common.mjs";
 
 const DEBUG = __DEV__;
 
@@ -35,7 +35,7 @@ function predict(text) {
       return;
     }
     const result = model.predict(text, 2, 0);
-    // result is a wasm std::vector<pair<float,string>>, indexed by integer
+    if (DEBUG) console.log("[slop] raw result", result.size(), result.get(0), JSON.stringify(result.get(0)));
     const probs = {};
     for (let i = 0; i < result.size(); i++) {
       const pair = result.get(i);
