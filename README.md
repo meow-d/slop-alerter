@@ -90,7 +90,8 @@ Rules:
 - No abstractions/boilerplate/dependency if it can be avoided.
 - Deletion over addition. Boring over clever. Fewest files possible.
 - Question complex requests: "Do you actually need X, or does Y cover it?"
-- Mark intentional compromises with a `ponytail:` comment.
+- Mark intentional compromises with a comment.
+- No unnecessary comments
 - Only rarely comment to explain why, not restate the code.
 
 Not lazy about:

@@ -1,4 +1,5 @@
 import { copyFileSync, cpSync, mkdirSync, existsSync, rmSync, readFileSync, writeFileSync } from "fs";
+import { build } from "esbuild";
 
 const SRC = "src";
 const DIST = "dist";
@@ -8,17 +9,21 @@ const DEV = process.argv.includes("--dev");
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
 
-for (const f of [
-  "manifest.json",
-  "background.js",
-  "content.js",
-  "content.css",
-  "worker.js",
-]) {
+for (const f of ["manifest.json", "content.js", "content.css"]) {
   let content = readFileSync(`${SRC}/${f}`, "utf8");
   content = content.replaceAll("__DEV__", DEV ? "true" : "false");
   writeFileSync(`${DIST}/${f}`, content);
 }
+
+// bundle inlines the dynamic import() inside fasttext.wasm.js, which service workers forbid
+await build({
+  entryPoints: [`${SRC}/background.js`],
+  bundle: true,
+  outfile: `${DIST}/background.js`,
+  format: "esm",
+  define: { __DEV__: DEV ? "true" : "false" },
+  external: ["*.wasm", "fs/promises", "url", "http"],
+});
 
 cpSync(`${FT}`, `${DIST}/fasttext`, { recursive: true });
 

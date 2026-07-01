@@ -5,13 +5,18 @@ let onInstalledCb;
 let onClickedCb;
 let onMessageCb;
 const mockCreate = vi.fn();
-const mockTabsSendMessage = vi.fn();
-const mockWorker = {
-  postMessage: vi.fn(),
-  onmessage: null,
-};
+const mockTabsSendMessage = vi.fn(() => Promise.resolve());
 
-globalThis.Worker = vi.fn(function () { return mockWorker; });
+const mockPredict = vi.fn(() => ({
+  size: () => 2,
+  get: (i) => [{ second: "__label__ai", first: 0.9 }, { second: "__label__human", first: 0.1 }][i],
+}));
+const mockLoadModel = vi.fn(async () => ({ predict: mockPredict }));
+
+vi.mock("../src/fasttext/main/common.mjs", () => ({
+  getFastTextClass: vi.fn(async () => class { loadModel = mockLoadModel; }),
+  getFastTextModule: vi.fn(async () => ({})),
+}));
 
 globalThis.chrome = {
   runtime: {
@@ -30,7 +35,8 @@ await import("../src/background.js");
 
 describe("background", () => {
   beforeEach(() => {
-    mockWorker.postMessage.mockClear();
+    mockPredict.mockClear();
+    mockTabsSendMessage.mockClear();
   });
 
   it("creates context menu items on install", () => {
@@ -40,13 +46,6 @@ describe("background", () => {
     );
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({ id: "analyze-all", contexts: ["page"] }),
-    );
-  });
-
-  it("creates worker on install", () => {
-    expect(globalThis.Worker).toHaveBeenCalledWith(
-      "chrome-extension://test/worker.js",
-      { type: "module" },
     );
   });
 
@@ -61,29 +60,26 @@ describe("background", () => {
     expect(mockTabsSendMessage).toHaveBeenCalledWith(2, { type: "analyze-all" });
   });
 
+  it("swallows sendMessage errors gracefully", () => {
+    mockTabsSendMessage.mockRejectedValueOnce(new Error("receiving end does not exist"));
+    onClickedCb({ menuItemId: "analyze-all" }, { id: 99 });
+    expect(mockTabsSendMessage).toHaveBeenCalled();
+  });
+
   describe("after model ready", () => {
-    beforeEach(() => {
-      mockWorker.onmessage({ data: { type: "ready" } });
+    beforeEach(async () => {
+      await onInstalledCb();
     });
 
-    it("forwards predict requests from content scripts to worker", async () => {
-      mockWorker.postMessage.mockImplementation((msg) => {
-        if (msg.type === "predict") {
-          mockWorker.onmessage({
-            data: { type: "result", id: msg.id, label: "ai", confidence: 0.9 },
-          });
-        }
-      });
-
+    it("forwards predict requests from content scripts", async () => {
       const sendResponse = vi.fn();
       onMessageCb({ type: "predict", text: "some text" }, {}, sendResponse);
 
-      expect(mockWorker.postMessage).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "predict", text: "some text" }),
+      await new Promise((r) => setTimeout(r, 10));
+      expect(mockPredict).toHaveBeenCalledWith("some text", 2, 0);
+      expect(sendResponse).toHaveBeenCalledWith(
+        expect.objectContaining({ label: "ai", confidence: 0.9 }),
       );
-
-      await new Promise((r) => setTimeout(r, 0));
-      expect(sendResponse).toHaveBeenCalledWith({ label: "ai", confidence: 0.9 });
     });
   });
 });

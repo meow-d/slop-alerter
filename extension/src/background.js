@@ -1,33 +1,53 @@
+import { getFastTextClass, getFastTextModule } from "./fasttext/main/common.mjs";
+
 const DEBUG = __DEV__;
 
-let worker = null;
-let ready = false;
-const pending = new Map();
-let nextId = 0;
+let model = null;
+let loading = null;
 
-function initWorker() {
-  worker = new Worker(chrome.runtime.getURL("worker.js"), { type: "module" });
-  worker.onmessage = (e) => {
-    const { type, id, label, confidence, error } = e.data;
-    if (type === "ready") {
-      ready = true;
-      console.log("[slop] model loaded");
-    } else if (type === "result" && pending.has(id)) {
-      if (DEBUG) console.log("[slop] result", id, label, confidence);
-      pending.get(id)({ label, confidence });
-      pending.delete(id);
-    } else if (type === "error") {
-      console.error("[slop]", error);
-    }
-  };
+async function loadModel() {
+  if (model) return;
+  if (loading) return loading;
+
+  loading = (async () => {
+    const base = import.meta.url;
+    const wasmUrl = new URL("./fasttext/core/fastText.common.wasm", base).href;
+    const modelUrl = new URL("./model.bin", base).href;
+
+    if (DEBUG) console.log("[slop] loading wasm from", wasmUrl);
+    if (DEBUG) console.log("[slop] loading model from", modelUrl);
+
+    const FastText = await getFastTextClass({
+      getFastTextModule: () => getFastTextModule({ wasmPath: wasmUrl }),
+    });
+    const ft = new FastText();
+    model = await ft.loadModel(modelUrl);
+    if (DEBUG) console.log("[slop] model loaded");
+  })();
+
+  return loading;
 }
 
 function predict(text) {
   return new Promise((resolve) => {
-    const id = nextId++;
-    pending.set(id, resolve);
-    if (DEBUG) console.log("[slop] predict", id, text.slice(0, 80));
-    worker.postMessage({ type: "predict", text, id });
+    if (!model) {
+      resolve({ label: "human", confidence: 0 });
+      return;
+    }
+    const result = model.predict(text, 2, 0);
+    // result is a wasm std::vector<pair<float,string>>, indexed by integer
+    const probs = {};
+    for (let i = 0; i < result.size(); i++) {
+      const pair = result.get(i);
+      probs[pair.second] = pair.first;
+    }
+    const aiProb = probs["__label__ai"] ?? 0;
+    const humanProb = probs["__label__human"] ?? 0;
+    if (DEBUG) console.log("[slop] predict", "ai:", aiProb, "human:", humanProb);
+    resolve({
+      label: aiProb > humanProb ? "ai" : "human",
+      confidence: Math.max(aiProb, humanProb),
+    });
   });
 }
 
@@ -42,20 +62,22 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Analyze all text on page",
     contexts: ["page"],
   });
-  initWorker();
+  loadModel();
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "analyze-slop") {
-    chrome.tabs.sendMessage(tab.id, { type: "analyze", text: info.selectionText });
+    chrome.tabs.sendMessage(tab.id, { type: "analyze", text: info.selectionText })
+      .catch(() => {});
   } else if (info.menuItemId === "analyze-all") {
-    chrome.tabs.sendMessage(tab.id, { type: "analyze-all" });
+    chrome.tabs.sendMessage(tab.id, { type: "analyze-all" })
+      .catch(() => {});
   }
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type !== "predict") return;
-  if (!ready) {
+  if (!model) {
     if (DEBUG) console.log("[slop] predict requested but model not ready");
     return;
   }
@@ -63,4 +85,4 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendResponse(result);
   });
   return true;
-});
+})
