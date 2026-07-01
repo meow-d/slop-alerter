@@ -18,7 +18,7 @@ await import("../src/content.ts");
 describe("content script", () => {
   beforeEach(() => {
     (globalThis.chrome.runtime.sendMessage as ReturnType<typeof vi.fn>).mockClear();
-    globalThis.chrome.runtime.lastError = null;
+    (globalThis.chrome.runtime as any).lastError = null;
     sendMessageCb = null;
   });
 
@@ -53,11 +53,11 @@ describe("content script", () => {
   });
 
   it("extracts text blocks on analyze-all, filters short text", async () => {
+    const long = "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris.";
     document.body.innerHTML = `
-      <p>First paragraph with enough text to pass the length filter check.</p>
-      <br>
-      <p>Second paragraph also with enough text to pass the filter.</p>
-      <p>short</p>
+      <article>${long}</article>
+      <article>${long}</article>
+      <article>short</article>
     `;
 
     sendMessageCb = (msg, cb) => {

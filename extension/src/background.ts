@@ -13,23 +13,32 @@ async function loadModel() {
   if (loading) return loading;
 
   loading = (async () => {
-    const base = import.meta.url;
-    const wasmUrl = new URL("./fasttext/core/fastText.common.wasm", base).href;
-    const modelUrl = new URL("./model.bin", base).href;
+    try {
+      const base = import.meta.url;
+      const wasmUrl = new URL("./fasttext/core/fastText.common.wasm", base).href;
+      const modelUrl = new URL("./model.bin", base).href;
 
-    if (DEBUG) console.log("[slop] loading wasm from", wasmUrl);
-    if (DEBUG) console.log("[slop] loading model from", modelUrl);
+      console.log("[slop bg] loading wasm from", wasmUrl);
+      console.log("[slop bg] loading model from", modelUrl);
 
-    const FastText = await getFastTextClass({
-      getFastTextModule: () => getFastTextModule({ wasmPath: wasmUrl }),
-    });
-    const ft = new FastText();
-    model = await ft.loadModel(modelUrl);
-    if (DEBUG) console.log("[slop] model loaded");
+      const FastText = await getFastTextClass({
+        getFastTextModule: () => getFastTextModule({ wasmPath: wasmUrl }),
+      });
+      console.log("[slop bg] fasttext class ready");
+      const ft = new FastText();
+      model = await ft.loadModel(modelUrl);
+      console.log("[slop bg] model loaded");
+    } catch (e) {
+      console.error("[slop bg] loadModel failed:", e);
+      loading = null; // allow retry
+    }
   })();
 
   return loading;
 }
+
+// Load on every service worker startup, not just install
+loadModel();
 
 function predict(text: string): Promise<Prediction> {
   return new Promise((resolve) => {
@@ -79,10 +88,18 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type !== "predict") return;
-  if (!model) {
-    if (DEBUG) console.log("[slop] predict requested but model not ready");
-    return;
-  }
-  predict(msg.text).then(sendResponse);
-  return true;
+  console.log("[slop bg] predict request received, text length:", msg.text?.length);
+  (async () => {
+    if (!model) {
+      console.log("[slop bg] model not ready, waiting for load...");
+      await loadModel();
+    }
+    if (!model) {
+      console.error("[slop bg] model still not ready after load attempt");
+      sendResponse({ label: "human", confidence: 0 });
+      return;
+    }
+    sendResponse(await predict(msg.text));
+  })();
+  return true; // keep port open for async response
 });

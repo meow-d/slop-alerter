@@ -1,35 +1,14 @@
+import { Prediction, Block } from "./utils.ts";
+import * as reddit from "./sites/reddit.ts";
+import * as bsky from "./sites/bsky.ts";
+import * as article from "./sites/article.ts";
+
 declare const __DEV__: boolean;
 const DEBUG = __DEV__;
 
 const HIGHLIGHT_CLASS = "slop-highlight";
 
-function toMarkdown(el: Element): string {
-  function walk(node: Node): string {
-    if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
-    if (node.nodeType !== Node.ELEMENT_NODE) return "";
-    const e = node as Element;
-    const tag = e.tagName.toLowerCase();
-    const inner = Array.from(e.childNodes).map(walk).join("");
-    switch (tag) {
-      case "h1": return `# ${inner}\n`;
-      case "h2": return `## ${inner}\n`;
-      case "h3": return `### ${inner}\n`;
-      case "h4": case "h5": case "h6": return `#### ${inner}\n`;
-      case "strong": case "b": return `**${inner}**`;
-      case "em": case "i": return `*${inner}*`;
-      case "code": return `\`${inner}\``;
-      case "pre": return `\`\`\`\n${inner}\n\`\`\`\n`;
-      case "li": return `- ${inner}\n`;
-      case "p": case "div": case "section": case "article": return `${inner}\n`;
-      case "br": return "\n";
-      case "script": case "style": return "";
-      default: return inner;
-    }
-  }
-  return walk(el).replace(/\n{3,}/g, "\n\n").trim();
-}
-
-type Prediction = { label: "ai" | "human"; confidence: number };
+const SITES = [reddit, bsky, article]; // first match wins
 
 function predict(text: string): Promise<Prediction> {
   return new Promise((resolve) => {
@@ -49,7 +28,7 @@ function showFloatingDiv(x: number, y: number, label: string, confidence: number
   const div = document.createElement("div");
   div.className = "slop-popup";
   div.innerHTML = `
-    <span class="slop-label slop-${label}">${label === "ai" ? "AI-Generated" : "Human"}</span>
+    <span class="slop-label slop-${label}">${label === "ai" ? "Likely AI" : "Likely Human"}</span>
     <span class="slop-confidence">${(confidence * 100).toFixed(1)}%</span>
     <button class="slop-close" aria-label="Close">&times;</button>
   `;
@@ -73,21 +52,36 @@ function highlightSelection() {
   }
 }
 
-function extractTextBlocks(): Element[][] {
-  const blocks: Element[][] = [];
-  let current: Element[] = [];
-  for (const p of Array.from(document.querySelectorAll("p, article, section, div"))) {
-    const text = p.textContent?.trim() ?? "";
-    if (text.length < 50) continue;
-    if (current.length && current[current.length - 1].nextElementSibling === p) {
-      current.push(p);
-    } else {
-      if (current.length) blocks.push(current);
-      current = [p];
-    }
+function getBlocks(): Block[] {
+  const site = SITES.find((s) => s.matches());
+  return site?.getBlocks() ?? [];
+}
+
+function showBlockResult(el: Element, label: string, confidence: number) {
+  if (label !== "ai") return;
+  el.classList.add(HIGHLIGHT_CLASS);
+  const rect = el.getBoundingClientRect();
+  showFloatingDiv(rect.right + window.scrollX - 8, rect.top + window.scrollY, label, confidence);
+}
+
+function analyzeAll() {
+  const blocks = getBlocks();
+  if (DEBUG) console.log("[slop] analyze-all", blocks.length, "blocks");
+  if (!blocks.length) {
+    if (DEBUG) console.log("[slop] no text blocks found on page");
+    return;
   }
-  if (current.length) blocks.push(current);
-  return blocks;
+  blocks.forEach(({ text, elements }) => {
+    predict(text).then(({ label, confidence }) => {
+      if (DEBUG) console.log("[slop] block result", label, confidence);
+      for (const el of elements) showBlockResult(el, label, confidence);
+    });
+  });
+}
+
+// Auto-run on supported sites
+if (reddit.matches() || bsky.matches()) {
+  setTimeout(analyzeAll, 2000);
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
@@ -101,28 +95,6 @@ chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
       if (rect) showFloatingDiv(rect.left + window.scrollX, rect.bottom + window.scrollY, label, confidence);
     });
   } else if (msg.type === "analyze-all") {
-    const blocks = extractTextBlocks();
-    if (DEBUG) console.log("[slop] analyze-all", blocks.length, "blocks");
-    if (!blocks.length) {
-      console.log("[slop] no text blocks found on page");
-      return;
-    }
-    let aiCount = 0;
-    let done = 0;
-    blocks.forEach((elements) => {
-      const text = elements.map(toMarkdown).join("\n\n");
-      predict(text).then(({ label }) => {
-        if (label === "ai") {
-          aiCount++;
-          for (const el of elements) el.classList.add(HIGHLIGHT_CLASS);
-        }
-        done++;
-        if (done === blocks.length) {
-          if (DEBUG) console.log("[slop] analyze-all done", aiCount, "/", blocks.length, "AI");
-          showFloatingDiv(20, 20, "ai", aiCount / blocks.length);
-          console.log(`[slop] ${aiCount}/${blocks.length} blocks flagged as AI`);
-        }
-      });
-    });
+    analyzeAll();
   }
 });
