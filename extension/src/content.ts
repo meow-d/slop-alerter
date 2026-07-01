@@ -64,24 +64,33 @@ function showBlockResult(el: Element, label: string, confidence: number) {
   showFloatingDiv(rect.right + window.scrollX - 8, rect.top + window.scrollY, label, confidence);
 }
 
-function analyzeAll() {
-  const blocks = getBlocks();
-  if (DEBUG) console.log("[slop] analyze-all", blocks.length, "blocks");
-  if (!blocks.length) {
-    if (DEBUG) console.log("[slop] no text blocks found on page");
-    return;
-  }
-  blocks.forEach(({ text, elements }) => {
+const analyzed = new WeakSet<Element>();
+
+function analyzeNew() {
+  const blocks = getBlocks().filter(({ elements }) => elements.every((el) => !analyzed.has(el)));
+  if (DEBUG) console.log("[slop] analyzeNew", blocks.length, "new blocks");
+  for (const { text, elements } of blocks) {
+    for (const el of elements) analyzed.add(el);
     predict(text).then(({ label, confidence }) => {
       if (DEBUG) console.log("[slop] block result", label, confidence);
       for (const el of elements) showBlockResult(el, label, confidence);
     });
-  });
+  }
 }
 
-// Auto-run on supported sites
+function analyzeAll() {
+  analyzeNew();
+}
+
+// Auto-run on supported sites with MutationObserver for infinite scroll / SPA nav
 if (reddit.matches() || bsky.matches()) {
-  setTimeout(analyzeAll, 2000);
+  setTimeout(analyzeNew, 2000);
+
+  let debounce: ReturnType<typeof setTimeout> | null = null;
+  new MutationObserver(() => {
+    if (debounce) clearTimeout(debounce);
+    debounce = setTimeout(analyzeNew, 1000);
+  }).observe(document.body, { childList: true, subtree: true });
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
