@@ -1,37 +1,37 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-let onInstalledCb;
-let onClickedCb;
-let onMessageCb;
+let onInstalledCb: () => void;
+let onClickedCb: (info: any, tab: any) => void;
+let onMessageCb: (msg: any, sender: any, sendResponse: any) => void;
 const mockCreate = vi.fn();
 const mockTabsSendMessage = vi.fn(() => Promise.resolve());
 
 const mockPredict = vi.fn(() => ({
   size: () => 2,
-  get: (i) => [{ second: "__label__ai", first: 0.9 }, { second: "__label__human", first: 0.1 }][i],
+  get: (i: number) => [[0.9, "__label__ai"], [0.1, "__label__human"]][i] as [number, string],
 }));
 const mockLoadModel = vi.fn(async () => ({ predict: mockPredict }));
 
-vi.mock("fasttext.wasm.js/dist/main/common.mjs", () => ({
+vi.mock("fasttext.wasm.js/common", () => ({
   getFastTextClass: vi.fn(async () => class { loadModel = mockLoadModel; }),
   getFastTextModule: vi.fn(async () => ({})),
 }));
 
 globalThis.chrome = {
   runtime: {
-    onInstalled: { addListener: vi.fn((cb) => { onInstalledCb = cb; }) },
-    onMessage: { addListener: vi.fn((cb) => { onMessageCb = cb; }) },
-    getURL: vi.fn((p) => `chrome-extension://test/${p}`),
+    onInstalled: { addListener: vi.fn((cb: any) => { onInstalledCb = cb; }) },
+    onMessage: { addListener: vi.fn((cb: any) => { onMessageCb = cb; }) },
+    getURL: vi.fn((p: string) => `chrome-extension://test/${p}`),
   },
   contextMenus: {
     create: mockCreate,
-    onClicked: { addListener: vi.fn((cb) => { onClickedCb = cb; }) },
+    onClicked: { addListener: vi.fn((cb: any) => { onClickedCb = cb; }) },
   },
   tabs: { sendMessage: mockTabsSendMessage },
-};
+} as any;
 
-await import("../src/background.js");
+await import("../src/background.ts");
 
 describe("background", () => {
   beforeEach(() => {

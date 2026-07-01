@@ -1,9 +1,12 @@
-import { getFastTextClass, getFastTextModule } from "fasttext.wasm.js/dist/main/common.mjs";
+import { getFastTextClass, getFastTextModule, FastTextModel } from "fasttext.wasm.js/common";
 
+declare const __DEV__: boolean;
 const DEBUG = __DEV__;
 
-let model = null;
-let loading = null;
+type Prediction = { label: "ai" | "human"; confidence: number };
+
+let model: FastTextModel | null = null;
+let loading: Promise<void> | null = null;
 
 async function loadModel() {
   if (model) return;
@@ -28,18 +31,17 @@ async function loadModel() {
   return loading;
 }
 
-function predict(text) {
+function predict(text: string): Promise<Prediction> {
   return new Promise((resolve) => {
     if (!model) {
       resolve({ label: "human", confidence: 0 });
       return;
     }
     const result = model.predict(text, 2, 0);
-    if (DEBUG) console.log("[slop] raw result", result.size(), result.get(0), JSON.stringify(result.get(0)));
-    const probs = {};
+    const probs: Record<string, number> = {};
     for (let i = 0; i < result.size(); i++) {
-      const pair = result.get(i);
-      probs[pair.second] = pair.first;
+      const [prob, label] = result.get(i);
+      probs[label] = prob;
     }
     const aiProb = probs["__label__ai"] ?? 0;
     const humanProb = probs["__label__human"] ?? 0;
@@ -67,22 +69,20 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "analyze-slop") {
-    chrome.tabs.sendMessage(tab.id, { type: "analyze", text: info.selectionText })
+    chrome.tabs.sendMessage(tab!.id!, { type: "analyze", text: info.selectionText })
       .catch(() => {});
   } else if (info.menuItemId === "analyze-all") {
-    chrome.tabs.sendMessage(tab.id, { type: "analyze-all" })
+    chrome.tabs.sendMessage(tab!.id!, { type: "analyze-all" })
       .catch(() => {});
   }
 });
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type !== "predict") return;
   if (!model) {
     if (DEBUG) console.log("[slop] predict requested but model not ready");
     return;
   }
-  predict(msg.text).then((result) => {
-    sendResponse(result);
-  });
+  predict(msg.text).then(sendResponse);
   return true;
-})
+});

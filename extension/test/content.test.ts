@@ -1,24 +1,25 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-let onMessageCb;
-let sendMessageCb;
+let onMessageCb: (msg: any, sender: any, sendResponse: any) => void;
+let sendMessageCb: ((msg: any, cb: any) => void) | null = null;
 
 globalThis.chrome = {
   runtime: {
-    getURL: vi.fn((p) => `chrome-extension://test/${p}`),
-    onMessage: { addListener: vi.fn((cb) => { onMessageCb = cb; }) },
-    sendMessage: vi.fn((msg, cb) => { if (sendMessageCb) sendMessageCb(msg, cb); }),
+    getURL: vi.fn((p: string) => `chrome-extension://test/${p}`),
+    onMessage: { addListener: vi.fn((cb: any) => { onMessageCb = cb; }) },
+    sendMessage: vi.fn((msg: any, cb: any) => { if (sendMessageCb) sendMessageCb(msg, cb); }),
     lastError: null,
   },
-};
+} as any;
 
-await import("../src/content.js");
+await import("../src/content.ts");
 
 describe("content script", () => {
   beforeEach(() => {
-    globalThis.chrome.runtime.sendMessage.mockClear();
+    (globalThis.chrome.runtime.sendMessage as ReturnType<typeof vi.fn>).mockClear();
     globalThis.chrome.runtime.lastError = null;
+    sendMessageCb = null;
   });
 
   it("sends predict to background on analyze and shows floating div", async () => {
@@ -28,7 +29,7 @@ describe("content script", () => {
         getBoundingClientRect: () => ({ left: 100, bottom: 200 }),
         surroundContents: vi.fn(),
       }),
-    }));
+    })) as any;
     window.scrollX = 0;
     window.scrollY = 0;
 
@@ -47,8 +48,8 @@ describe("content script", () => {
 
     const popup = document.querySelector(".slop-popup");
     expect(popup).toBeTruthy();
-    expect(popup.querySelector(".slop-ai")).toBeTruthy();
-    expect(popup.textContent).toContain("95.0%");
+    expect(popup!.querySelector(".slop-ai")).toBeTruthy();
+    expect(popup!.textContent).toContain("95.0%");
   });
 
   it("extracts text blocks on analyze-all, filters short text", async () => {
@@ -65,8 +66,8 @@ describe("content script", () => {
 
     onMessageCb({ type: "analyze-all" }, {}, vi.fn());
 
-    const calls = globalThis.chrome.runtime.sendMessage.mock.calls.filter(
-      (c) => c[0].type === "predict",
+    const calls = (globalThis.chrome.runtime.sendMessage as ReturnType<typeof vi.fn>).mock.calls.filter(
+      (c: any[]) => c[0].type === "predict",
     );
     expect(calls.length).toBe(2);
   });
