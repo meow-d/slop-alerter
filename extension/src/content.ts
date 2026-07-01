@@ -72,7 +72,7 @@ function analyzeNew() {
   for (const { text, elements } of blocks) {
     for (const el of elements) analyzed.add(el);
     predict(text).then(({ label, confidence }) => {
-      if (DEBUG) console.log("[slop] block result", label, confidence);
+      if (DEBUG) console.log("[slop] block result", label, confidence, text);
       for (const el of elements) showBlockResult(el, label, confidence);
     });
   }
