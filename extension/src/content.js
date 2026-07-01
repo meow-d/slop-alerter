@@ -1,3 +1,5 @@
+const DEBUG = __DEV__;
+
 const HIGHLIGHT_CLASS = "slop-highlight";
 
 function predict(text) {
@@ -8,6 +10,7 @@ function predict(text) {
         resolve({ label: "human", confidence: 0 });
         return;
       }
+      if (DEBUG) console.log("[slop] response", response);
       resolve(response);
     });
   });
@@ -60,14 +63,21 @@ function extractTextBlocks() {
 
 chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
   if (msg.type === "analyze") {
+    if (DEBUG) console.log("[slop] analyze", msg.text.slice(0, 80));
     const sel = window.getSelection();
     const rect = sel.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
     predict(msg.text).then(({ label, confidence }) => {
+      if (DEBUG) console.log("[slop] analyze result", label, confidence);
       if (label === "ai") highlightSelection();
       if (rect) showFloatingDiv(rect.left + window.scrollX, rect.bottom + window.scrollY, label, confidence);
     });
   } else if (msg.type === "analyze-all") {
     const blocks = extractTextBlocks();
+    if (DEBUG) console.log("[slop] analyze-all", blocks.length, "blocks");
+    if (!blocks.length) {
+      console.log("[slop] no text blocks found on page");
+      return;
+    }
     let aiCount = 0;
     let done = 0;
     blocks.forEach((elements) => {
@@ -79,6 +89,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
         }
         done++;
         if (done === blocks.length) {
+          if (DEBUG) console.log("[slop] analyze-all done", aiCount, "/", blocks.length, "AI");
           showFloatingDiv(20, 20, "ai", aiCount / blocks.length);
           console.log(`[slop] ${aiCount}/${blocks.length} blocks flagged as AI`);
         }

@@ -1,8 +1,9 @@
-import { copyFileSync, cpSync, mkdirSync, existsSync, rmSync } from "fs";
+import { copyFileSync, cpSync, mkdirSync, existsSync, rmSync, readFileSync, writeFileSync } from "fs";
 
 const SRC = "src";
 const DIST = "dist";
 const FT = "node_modules/fasttext.wasm.js/dist";
+const DEV = process.argv.includes("--dev");
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
@@ -14,7 +15,9 @@ for (const f of [
   "content.css",
   "worker.js",
 ]) {
-  copyFileSync(`${SRC}/${f}`, `${DIST}/${f}`);
+  let content = readFileSync(`${SRC}/${f}`, "utf8");
+  content = content.replaceAll("__DEV__", DEV ? "true" : "false");
+  writeFileSync(`${DIST}/${f}`, content);
 }
 
 cpSync(`${FT}`, `${DIST}/fasttext`, { recursive: true });
@@ -31,4 +34,4 @@ if (existsSync(ftzPath)) {
   console.warn("⚠ no model found — run `uv run python train.py` in ml/ first");
 }
 
-console.log("✓ build complete → dist/");
+console.log(`✓ build complete → dist/ (${DEV ? "dev" : "prod"})`);
