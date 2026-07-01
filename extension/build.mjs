@@ -1,14 +1,11 @@
-/**
- * Build script — copies source + fasttext.wasm dist + model to dist/.
- * No bundler needed; the web worker uses ES modules directly.
- */
-import { copyFileSync, cpSync, mkdirSync, existsSync } from "fs";
+import { copyFileSync, cpSync, mkdirSync, existsSync, rmSync } from "fs";
 
 const SRC = "src";
 const DIST = "dist";
-const FT = "node_modules/fasttext.wasm/dist";
+const FT = "node_modules/fasttext.wasm.js/dist";
 
-mkdirSync(`${DIST}/fasttext/core`, { recursive: true });
+rmSync(DIST, { recursive: true, force: true });
+mkdirSync(DIST, { recursive: true });
 
 for (const f of [
   "manifest.json",
@@ -20,8 +17,7 @@ for (const f of [
   copyFileSync(`${SRC}/${f}`, `${DIST}/${f}`);
 }
 
-copyFileSync(`${FT}/index.mjs`, `${DIST}/fasttext/index.mjs`);
-cpSync(`${FT}/core`, `${DIST}/fasttext/core`, { recursive: true });
+cpSync(`${FT}`, `${DIST}/fasttext`, { recursive: true });
 
 const ftzPath = "../ml/model.ftz";
 const binPath = "../ml/model.bin";

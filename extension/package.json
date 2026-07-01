@@ -9,7 +9,7 @@
   },
   "packageManager": "pnpm@10.32.1",
   "dependencies": {
-    "fasttext.wasm": "^1.0.1"
+    "fasttext.wasm.js": "^1.0.0"
   },
   "devDependencies": {
     "jsdom": "^29.1.1",

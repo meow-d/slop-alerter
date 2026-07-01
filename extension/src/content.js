@@ -1,32 +1,15 @@
-/** Content script — worker lifecycle, floating div, highlighting. */
-
 const HIGHLIGHT_CLASS = "slop-highlight";
-let worker = null;
-let ready = false;
-let pending = new Map();
-let nextId = 0;
-
-function initWorker() {
-  worker = new Worker(chrome.runtime.getURL("worker.js"), { type: "module" });
-  worker.onmessage = (e) => {
-    const { type, id, label, confidence, error } = e.data;
-    if (type === "ready") {
-      ready = true;
-      console.log("[slop] model loaded");
-    } else if (type === "result" && pending.has(id)) {
-      pending.get(id)({ label, confidence });
-      pending.delete(id);
-    } else if (type === "error") {
-      console.error("[slop]", error);
-    }
-  };
-}
 
 function predict(text) {
   return new Promise((resolve) => {
-    const id = nextId++;
-    pending.set(id, resolve);
-    worker.postMessage({ type: "predict", text, id });
+    chrome.runtime.sendMessage({ type: "predict", text }, (response) => {
+      if (chrome.runtime.lastError) {
+        console.error("[slop]", chrome.runtime.lastError.message);
+        resolve({ label: "human", confidence: 0 });
+        return;
+      }
+      resolve(response);
+    });
   });
 }
 
@@ -55,11 +38,9 @@ function highlightSelection() {
   try {
     range.surroundContents(span);
   } catch {
-    // range crosses element boundaries — skip
   }
 }
 
-/** Extract text blocks from the page (adjacent <p> tags combined). */
 function extractTextBlocks() {
   const blocks = [];
   let current = [];
@@ -77,8 +58,7 @@ function extractTextBlocks() {
   return blocks;
 }
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (!ready) return;
+chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
   if (msg.type === "analyze") {
     const sel = window.getSelection();
     const rect = sel.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
@@ -106,5 +86,3 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     });
   }
 });
-
-initWorker();
