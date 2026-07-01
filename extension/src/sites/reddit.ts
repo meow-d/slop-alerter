@@ -1,19 +1,12 @@
-import { Block, toMarkdown } from "../utils.ts";
+import { Block } from "../utils.ts";
 
 function postText(el: Element): string {
   const parts: string[] = [];
-
   const title = el.getAttribute("post-title");
   if (title) parts.push(title);
-
-  const body = el.querySelector("shreddit-post-text-body");
-  if (body) {
-    const clone = body.cloneNode(true) as Element;
-    clone.querySelectorAll("[slot='post-flair']").forEach((e) => e.remove());
-    const md = toMarkdown(clone);
-    if (md) parts.push(md);
-  }
-
+  const body = el.querySelector('[id$="-post-rtjson-content"]');
+  const bodyText = body?.textContent?.trim();
+  if (bodyText) parts.push(bodyText);
   return parts.join("\n\n");
 }
 

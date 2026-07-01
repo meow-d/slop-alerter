@@ -4,10 +4,7 @@ const POST_SELECTOR = '[data-testid^="feedItem-by-"],[data-testid^="postThreadIt
 const MIN_CHARS = 30;
 
 function postText(el: Element): string {
-  // dir="auto" divs: first is the display name (bold), rest are post body segments
-  const segments = Array.from(el.querySelectorAll('div[dir="auto"]'));
-  return segments
-    .slice(1) // skip display name
+  return Array.from(el.querySelectorAll('[data-testid="postText"]'))
     .map((s) => s.textContent?.trim() ?? "")
     .filter(Boolean)
     .join("\n");
