@@ -8,7 +8,7 @@ random.seed(42)
 
 
 def to_fasttext_line(record):
-    text = record["text"].replace("\n", " ").lower()
+    text = record["text"].replace("\n", " ")
     return f"__label__{record['label']} {text}"
 
 
@@ -31,6 +31,8 @@ if __name__ == "__main__":
         lr=1.0,
         wordNgrams=2,
         dim=100,
+        minn=3,
+        maxn=6,
         verbose=2,
     )
 

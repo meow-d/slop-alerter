@@ -7,8 +7,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-WIKI_LIMIT = 5000
-TWITTER_LIMIT = 10000
+TWITTER_LIMIT = 50000
 
 
 def extract_llmtrace():
@@ -64,18 +63,17 @@ def extract_mage():
                     yield {"text": text, "label": label}
 
 
-def extract_wikipedia():
-    """Yield {text, label: 'human'} from a Wikipedia parquet shard (small subset)."""
-    path = Path("dataset/wikipedia/20231101.en/train-00000-of-00041.parquet")
+def extract_synthetic():
+    """Yield {text, label: 'ai'} from generated synthetic slop."""
+    path = Path("dataset/synthetic/synthetic.jsonl")
     if not path.exists():
         return
-    table = pq.read_table(path, columns=["text"])
-    for i, text in enumerate(table.column("text").to_pylist()):
-        if i >= WIKI_LIMIT:
-            break
-        text = text.strip()
-        if text:
-            yield {"text": text, "label": "human"}
+    with open(path) as f:
+        for line in f:
+            row = json.loads(line)
+            text = row.get("text", "").strip()
+            if text:
+                yield {"text": text, "label": "ai"}
 
 
 def extract_twitter():
@@ -108,7 +106,7 @@ if __name__ == "__main__":
         extract_llmtrace(),
         extract_claude(),
         extract_mage(),
-        extract_wikipedia(),
+        extract_synthetic(),
         extract_twitter(),
     ]
     records = []
