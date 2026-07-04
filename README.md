@@ -4,13 +4,14 @@ lightweight ai content detection as classification task in browser extension
 primarily motivated by non stop exposure to claude slop on ai reddit, normie twitter and ughhh 99% of linkedin. every single sentence just sounds like "it's not just a slop layer structure, the core tension is that it's genuinely interesting: capture on-mobile signal -> brake + dragon layer" or something.
 
 ## todo
-- [ ] ml
+- [x] ml
   - [x] download selected datasets
   - [x] standardize all dataset into one jsonl
   - [x] dedup
   - [x] train fasttext model
-  - [x] future: add more datasets
-- [ ] extension
+  - [x] add more datasets
+  - [ ] improve model
+- [x] extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
   - [x] select to analyze
@@ -41,39 +42,170 @@ needs to be lightweight
 - manual transformer
 
 ## dataset
-### classified
-- lrrrrrrrrrr/LLMTrace_detection
-  - SELECTED
+- trust
+  - A - guarenteed to be fully ai/human due to nature of data (uploader claims it's synthetic or data older than chatgpt boom)
+  - B - academic research
+  - C - not by academic research, like random sources on kaggle
+
+- criteria
+  - year: >2023
+  - genre: social or general
+  - trust: A or B
+
+### pre-classified
+- iitolstykh/LLMTrace_classification
+  - year: 2025
+  - rows: 589086
+  - genre: general
+  - trust: B
+  - note: need to filter out english only
+  - status: selected
+
 - yaful/MAGE
-  - SELECTED
+  - year: 2024
+  - rows: 436606
+  - trust: B
+  - genre: general
+  - note: the huggingface user has a model with the same name. the real url is datasets/yaful/MAGE
+  - status: selected
+
+- https://www.kaggle.com/datasets/tsqmsds2023fastnulhr/llm-fake
+  - year: 2023
+  - genre: general (labelled as social, academic, news, etc)
+  - trust: B
+  - status: not selected
+
+- https://www.kaggle.com/datasets/alitaqishah/ai-vs-human-text-classification-dataset-2026
+  - year: 2026
+  - genre: general
+  - trust: C
+  - status: not selected
+
 - artem9k/ai-text-detection-pile
-  - ai stuff is mostly gpt-3/gpt-j/chatgpt, severely outdated, will probably miss claude slop (which dominates reddit)
+  - year: 2024
+  - genre: general
+  - rows: 1392522
+  - trust: C
+  - note: aggregated from multiple sources. ai stuff is mostly gpt-3/gpt-j/chatgpt
+  - status: not selected
 
-### claude
-preprocess to remove all tool calls and reasoning, only leaving user facing ai output
+- symanto/autextification2023
+  - year: 2023
+  - rows: ~163000
+  - genre: general (labelled as tweets, reviews, how-to articles, news, legal docs)
+  - trust: B (academic, IberLEF 2023 shared task)
+  - note: terribly outdated model selection BLOOM-1B1, BLOOM-3B, BLOOM-7B1, Babbage, Curie, and text-davinci-003
+  - status: not selected
 
+### fully synthetic
 - armand0e/claude-fable-5-claude-code
-  - SELECTED
+  - year: 2026
+  - genre: chatbot
+  - trust: A
+  - note: need to preprocess to remove all tool calls and reasoning, only leaving user facing ai output. might be unsuitable for task, but it's likely the only claude slop we can use.
+  - status: selected
 
-### gpt/others
+- WithinUsAI/claude_mythos_distilled_25k
+  - year: 2026
+  - genre: chatbot
+  - trust: A
+  - note: preprocessing needed
+  - status: not selected
+
+- angrygiraffe/claude-opus-4.6-4.7-reasoning-8.7k
+  - year: 2026
+  - genre: chatbot
+  - trust: A
+  - note: preprocessing needed
+  - status: selected
+
+- WithinUsAI/GPT_5.5_Distilled
+  - year: 2026
+  - rows: 18200
+  - genre: chatbot
+  - trust: A
+  - note: preprocessing needed
+  - status: selected
+
+- https://www.kaggle.com/datasets/kishanvavdara/synthetic-subreddit-comments
+  - year: 2025
+  - genre: social
+  - trust: A
+  - status: selected
+
+- https://www.kaggle.com/datasets/ziya07/hate-speech-detection-dataset-for-social-media
+  - year: 2025
+  - genre: social
+  - trust: A
+  - status: selected
+
+- https://www.kaggle.com/datasets/rjschwarz/synthetic-tweets-dataset
+  - year: 2024
+  - trust: A
+  - note: despite the year, severely outdated model selections
+  - status: selected
+
+- https://www.kaggle.com/datasets/atharvasoundankar/gen-ai-misinformation-detection-datase-20242025
+  - year: 2024
+  - trust: A
+  - note: has platform labels
+  - status: selected
+
+- ShayanShamsi/prompt_to_linkedin_post
+  - year: 2024
+  - genre: social (linkedin)
+  - trust: A
+  - rows: 447
 
 ### human
-- wikimedia/wikipedia
-  - so that ai doesn't confuse encyclopedic tone with ai?
-  - very small subset
-  - SELECTED
+- https://www.kaggle.com/datasets/kazanova/sentiment140
+  - year: 2017
+  - rows: 1600000
+  - genre: social (twitter)
+  - trust: A
+  - status: selected
 
-- https://huggingface.co/datasets/enryu43/twitter100m_tweets
-  - SELECTED
+- https://www.kaggle.com/datasets/maksymshkliarevskyi/reddit-data-science-posts
+  - year: 2022
+  - rows: 545427
+  - genre: social (reddit)
+  - trust: A
+  - status: selected
 
 - https://www.kaggle.com/datasets/smagnan/1-million-reddit-comments-from-40-subreddits
-  - for FUTURE
-  - subset of pushshift data
-  - from 2019! (wayyy before the chatgpt boom!)
+  - year: 2019
+  - rows: 1000000
+  - genre: social (reddit)
+  - note: subset of pushshift data. doesn't have posts tho.
+  - trust: A
+  - status: selected
 
 - https://academictorrents.com/details/9c263fc85366c1ef8f5bb9da0203f4c8c8db75f4
-  - pushshift archive
-  - literally the whole site
+  - year: all years avaliable
+  - genre: social (reddit)
+  - trust: A
+  - note: pushshift archive, literally the whole reddit. filtering from this would have better than the other reddit datasets, but it's like 1tb
+  - status: not selected
+
+- https://www.kaggle.com/datasets/shreyasajal/linkedin-influencers-data
+  - year: 2021
+  - rows: 34000
+  - genre: social (linkedin)
+  - trust: A
+  - status: selected
+
+- https://huggingface.co/datasets/enryu43/twitter100m_tweets
+  - year: 2023
+  - rows: 88084332
+  - genre: social (twitter)
+  - trust: A/D
+  - status: not selected
+
+- wikimedia/wikipedia
+  - genre: academic
+  - trust: A
+  - note: initially included a small subset so that ai doesn't confuse encyclopedic tone with ai, but removed for now
+  - status: not selected
 
 ## agent guidelines
 You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written.
@@ -94,7 +226,7 @@ Rules:
 - Deletion over addition. Boring over clever. Fewest files possible.
 - Question complex requests: "Do you actually need X, or does Y cover it?"
 - Mark intentional compromises with a comment.
-- No comments unless absolutely necessary
+- No comments unless absolutely necessary. Prefer docstrings if you do comment.
 
 Not lazy about:
 
