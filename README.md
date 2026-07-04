@@ -1,6 +1,8 @@
 # slop classifier
 lightweight ai content detection as classification task in browser extension
 
+primarily motivated by non stop exposure to claude slop on ai reddit, normie twitter and ughhh 99% of linkedin. every single sentence just sounds like "it's not just a slop layer structure, the core tension is that it's genuinely interesting: capture on-mobile signal -> brake + dragon layer" or something.
+
 ## todo
 - [ ] ml
   - [x] download selected datasets
@@ -12,7 +14,7 @@ lightweight ai content detection as classification task in browser extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
   - [x] select to analyze
-  - [ ] auto analyze text
+  - [x] auto analyze text
 
 ## folder structure
 - ml/ - uv python project
@@ -92,8 +94,7 @@ Rules:
 - Deletion over addition. Boring over clever. Fewest files possible.
 - Question complex requests: "Do you actually need X, or does Y cover it?"
 - Mark intentional compromises with a comment.
-- No unnecessary comments
-- Only rarely comment to explain why, not restate the code.
+- No comments unless absolutely necessary
 
 Not lazy about:
 
