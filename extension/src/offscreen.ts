@@ -19,11 +19,11 @@ async function loadModel() {
     try {
       env.backends.onnx.wasm!.wasmPaths = new URL("./ort/", import.meta.url).href;
 
-      console.log("[slop offscreen] loading transformers.js pipeline, device:", DEVICE);
+      if (DEBUG) console.log("[slop offscreen] loading transformers.js pipeline, device:", DEVICE);
       classifier = (await pipeline("text-classification", "onnx-community/tmr-ai-text-detector-ONNX", {
         device: DEVICE,
       })) as TextClassificationPipeline;
-      console.log("[slop offscreen] model loaded");
+      if (DEBUG) console.log("[slop offscreen] model loaded");
     } catch (e) {
       console.error("[slop offscreen] loadModel failed:", e);
       loading = null; // allow retry
@@ -52,10 +52,10 @@ async function predict(text: string): Promise<Prediction> {
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type !== "predict") return;
-  console.log("[slop offscreen] predict request received, text length:", msg.text?.length);
+  if (DEBUG) console.log("[slop offscreen] predict request received, text length:", msg.text?.length);
   (async () => {
     if (!classifier) {
-      console.log("[slop offscreen] model not ready, waiting for load...");
+      if (DEBUG) console.log("[slop offscreen] model not ready, waiting for load...");
       await loadModel();
     }
     if (!classifier) {
