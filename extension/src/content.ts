@@ -29,7 +29,7 @@ function showFloatingDiv(x: number, y: number, label: string, confidence: number
   const div = document.createElement("div");
   div.className = "slop-popup";
   div.innerHTML = `
-    <span class="slop-label slop-${label}">${label === "ai" ? "Likely AI" : "Likely Human"}</span>
+    <span class="slop-label slop-${label}">${label === "ai" ? "Probably AI" : "Probably Human"}</span>
     <span class="slop-confidence">${(confidence * 100).toFixed(1)}%</span>
     <button class="slop-close" aria-label="Close">&times;</button>
   `;
@@ -83,7 +83,7 @@ function analyzeAll() {
   analyzeNew();
 }
 
-// Auto-run on supported sites with MutationObserver for infinite scroll / SPA nav
+// Auto run on supported sites
 if (reddit.matches() || bsky.matches() || twitter.matches()) {
   setTimeout(analyzeNew, 2000);
 

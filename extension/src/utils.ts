@@ -18,7 +18,7 @@ export function toMarkdown(el: Element): string {
     const tag = e.tagName.toLowerCase();
     const isPre = inPre || tag === "pre";
 
-    // Build a markdown table from <table> structure
+    // convert html table to markdown table
     if (tag === "table") {
       const rows = Array.from(e.querySelectorAll("tr"));
       const rowTexts = rows
@@ -34,6 +34,7 @@ export function toMarkdown(el: Element): string {
       if (rowTexts.length === 0) return "";
       const header = rowTexts[0];
       const numCols = header.length;
+
       const lines: string[] = [];
       lines.push("| " + header.join(" | ") + " |");
       lines.push("| " + header.map(() => "---").join(" | ") + " |");
@@ -59,9 +60,6 @@ export function toMarkdown(el: Element): string {
       case "p": case "div": case "section": case "article": return `${inner}\n`;
       case "br": return "\n";
       case "script": case "style": return "";
-      // Table sub-elements: pass through (handled by <table> case above)
-      case "thead": case "tbody": case "tr": case "th": case "td":
-        return inner;
       default: return inner;
     }
   }

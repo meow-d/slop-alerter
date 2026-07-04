@@ -55,8 +55,9 @@ function predict(text: string): Promise<Prediction> {
     const aiProb = probs["__label__ai"] ?? 0;
     const humanProb = probs["__label__human"] ?? 0;
     if (DEBUG) console.log("[slop] predict", "ai:", aiProb, "human:", humanProb);
+    const THRESHOLD = 0.75;
     resolve({
-      label: aiProb > humanProb ? "ai" : "human",
+      label: aiProb >= THRESHOLD && aiProb > humanProb ? "ai" : "human",
       confidence: Math.max(aiProb, humanProb),
     });
   });
