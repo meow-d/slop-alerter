@@ -6,12 +6,46 @@ export interface Block {
 }
 
 export function toMarkdown(el: Element): string {
-  function walk(node: Node): string {
-    if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+  function walk(node: Node, inPre: boolean): string {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent ?? "";
+      // preserve whitespace in <pre>
+      return inPre ? text : text.replace(/\s+/g, " ");
+    }
+
     if (node.nodeType !== Node.ELEMENT_NODE) return "";
     const e = node as Element;
     const tag = e.tagName.toLowerCase();
-    const inner = Array.from(e.childNodes).map(walk).join("");
+    const isPre = inPre || tag === "pre";
+
+    // Build a markdown table from <table> structure
+    if (tag === "table") {
+      const rows = Array.from(e.querySelectorAll("tr"));
+      const rowTexts = rows
+        .map((tr) =>
+          Array.from(tr.children)
+            .filter((c) => {
+              const t = c.tagName.toLowerCase();
+              return t === "th" || t === "td";
+            })
+            .map((c) => walk(c, isPre).trim()),
+        )
+        .filter((r) => r.length > 0); // skip empty <tr></tr>
+      if (rowTexts.length === 0) return "";
+      const header = rowTexts[0];
+      const numCols = header.length;
+      const lines: string[] = [];
+      lines.push("| " + header.join(" | ") + " |");
+      lines.push("| " + header.map(() => "---").join(" | ") + " |");
+      for (let i = 1; i < rowTexts.length; i++) {
+        const row = rowTexts[i];
+        while (row.length < numCols) row.push("");
+        lines.push("| " + row.join(" | ") + " |");
+      }
+      return lines.join("\n") + "\n";
+    }
+
+    const inner = Array.from(e.childNodes).map((c) => walk(c, isPre)).join("");
     switch (tag) {
       case "h1": return `# ${inner}\n`;
       case "h2": return `## ${inner}\n`;
@@ -25,8 +59,12 @@ export function toMarkdown(el: Element): string {
       case "p": case "div": case "section": case "article": return `${inner}\n`;
       case "br": return "\n";
       case "script": case "style": return "";
+      // Table sub-elements: pass through (handled by <table> case above)
+      case "thead": case "tbody": case "tr": case "th": case "td":
+        return inner;
       default: return inner;
     }
   }
-  return walk(el).replace(/\n{3,}/g, "\n\n").trim();
+
+  return walk(el, false).trim();
 }

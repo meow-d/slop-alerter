@@ -1,11 +1,11 @@
-import { Block } from "../utils.ts";
+import { Block, toMarkdown } from "../utils.ts";
 
 function postText(el: Element): string {
   const parts: string[] = [];
   const title = el.getAttribute("post-title");
   if (title) parts.push(title);
   const body = el.querySelector('[id$="-post-rtjson-content"]');
-  const bodyText = body?.textContent?.trim();
+  const bodyText = body ? toMarkdown(body) : "";
   if (bodyText) parts.push(bodyText);
   return parts.join("\n\n");
 }
@@ -22,7 +22,7 @@ export function getBlocks(): Block[] {
   const comments = Array.from(document.querySelectorAll("shreddit-comment"))
     .map((el) => {
       const body = el.querySelector('[id$="-comment-rtjson-content"]');
-      return { text: body?.textContent?.trim() ?? "", elements: [el] };
+      return { text: body ? toMarkdown(body) : "", elements: [el] };
     })
     .filter((b) => b.text.length >= 50);
 

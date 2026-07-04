@@ -1,6 +1,7 @@
 import { Prediction, Block } from "./utils.ts";
 import * as reddit from "./sites/reddit.ts";
 import * as bsky from "./sites/bsky.ts";
+import * as twitter from "./sites/twitter.ts";
 import * as article from "./sites/article.ts";
 
 declare const __DEV__: boolean;
@@ -8,7 +9,7 @@ const DEBUG = __DEV__;
 
 const HIGHLIGHT_CLASS = "slop-highlight";
 
-const SITES = [reddit, bsky, article]; // first match wins
+const SITES = [reddit, bsky, twitter, article]; // first match wins
 
 function predict(text: string): Promise<Prediction> {
   return new Promise((resolve) => {
@@ -83,7 +84,7 @@ function analyzeAll() {
 }
 
 // Auto-run on supported sites with MutationObserver for infinite scroll / SPA nav
-if (reddit.matches() || bsky.matches()) {
+if (reddit.matches() || bsky.matches() || twitter.matches()) {
   setTimeout(analyzeNew, 2000);
 
   let debounce: ReturnType<typeof setTimeout> | null = null;
