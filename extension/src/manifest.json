@@ -2,8 +2,9 @@
   "manifest_version": 3,
   "name": "Slop Classifier",
   "version": "0.1.0",
-  "description": "Detect AI-generated text using fasttext",
-  "permissions": ["contextMenus", "activeTab"],
+  "description": "Detect AI-generated text using a local transformer model",
+  "permissions": ["contextMenus", "activeTab", "offscreen"],
+  "host_permissions": ["https://huggingface.co/*", "https://*.hf.co/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module",
@@ -18,11 +19,11 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["fasttext/**", "model.bin"],
+      "resources": ["ort/**"],
       "matches": ["<all_urls>"]
     }
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co https://*.hfhub.io"
   }
 }
