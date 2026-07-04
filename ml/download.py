@@ -1,30 +1,85 @@
-"""Download datasets from HuggingFace.
+"""Download datasets from HuggingFace and Kaggle.
 
-Reddit (smagnan/1-million-reddit-comments) requires Kaggle credentials
-and is not downloaded here. Install kaggle CLI and configure ~/.kaggle/kaggle.json
-to enable it.
+HuggingFace datasets are downloaded via huggingface_hub.
+Kaggle datasets require kaggle credentials at ~/.kaggle/kaggle.json
+and the kaggle package installed.
 """
+import subprocess
+from pathlib import Path
+
 from huggingface_hub import hf_hub_download, snapshot_download
 
-SNAPSHOTS = {
-    "llmtrace": "lrrrrrrrrrr/LLMTrace_detection",
-    "claude": "armand0e/claude-fable-5-claude-code",
-    "mage": "yaful/MAGE",
+# HuggingFace snapshot downloads (full repo)
+HF_SNAPSHOTS = {
+    "llmtrace": "iitolstykh/LLMTrace_classification",
+    "claude_fable": "armand0e/claude-fable-5-claude-code",
+    "claude_opus": "angrygiraffe/claude-opus-4.6-4.7-reasoning-8.7k",
+    "chatgpt_scraped": "ar852/scraped-chatgpt-conversations",
 }
 
-# Large datasets: download only one parquet shard to keep it manageable
-SHARDS = [
-    ("wikipedia", "wikimedia/wikipedia", "20231101.en/train-00000-of-00041.parquet"),
-    ("twitter", "enryu43/twitter100m_tweets", "data/train-00000-of-00041-3f49db2da17edd5a.parquet"),
+# HuggingFace single-file downloads (parquet shards)
+HF_FILES = [
+    ("linkedin_posts", "ShayanShamsi/prompt_to_linkedin_post", "data/train-00000-of-00001.parquet"),
 ]
 
-if __name__ == "__main__":
-    for name, repo_id in SNAPSHOTS.items():
+# download as snapshot
+HF_SNAPSHOTS["mage"] = "yaful/MAGE"
+
+# Kaggle datasets
+# format: (local_name, kaggle_slug)
+KAGGLE_DATASETS = [
+    ("synthetic_subreddit", "kishanvavdara/synthetic-subreddit-comments"),
+    ("hate_speech", "ziya07/hate-speech-detection-dataset-for-social-media"),
+    ("synthetic_tweets", "rjschwarz/synthetic-tweets-dataset"),
+    ("gen_ai_misinfo", "atharvasoundankar/gen-ai-misinformation-detection-datase-20242025"),
+    ("sentiment140", "kazanova/sentiment140"),
+    ("reddit_ds_posts", "maksymshkliarevskyi/reddit-data-science-posts"),
+    ("reddit_1m_comments", "smagnan/1-million-reddit-comments-from-40-subreddits"),
+    ("linkedin_influencers", "shreyasajal/linkedin-influencers-data"),
+]
+
+
+def download_hf():
+    for name, repo_id in HF_SNAPSHOTS.items():
+        dest = Path(f"dataset/{name}")
+        if dest.exists() and any(dest.iterdir()):
+            print(f"  skip {name} (already downloaded)")
+            continue
         print(f"Downloading {name} ({repo_id})...")
-        snapshot_download(repo_id, repo_type="dataset", local_dir=f"dataset/{name}")
+        snapshot_download(repo_id, repo_type="dataset", local_dir=str(dest))
         print(f"  done: dataset/{name}")
 
-    for name, repo_id, filepath in SHARDS:
+    for name, repo_id, filepath in HF_FILES:
+        dest = Path(f"dataset/{name}")
+        if dest.exists() and any(dest.iterdir()):
+            print(f"  skip {name} (already downloaded)")
+            continue
         print(f"Downloading {name} shard ({repo_id})...")
-        hf_hub_download(repo_id, filepath, repo_type="dataset", local_dir=f"dataset/{name}")
-        print(f"  done: dataset/{name}/{filepath}")
+        hf_hub_download(repo_id, filepath, repo_type="dataset", local_dir=str(dest))
+        print(f"  done: dataset/{name}")
+
+
+def download_kaggle():
+    for name, slug in KAGGLE_DATASETS:
+        dest = Path(f"dataset/{name}")
+        if dest.exists() and any(dest.iterdir()):
+            print(f"  skip {name} (already downloaded)")
+            continue
+        print(f"Downloading {name} ({slug})...")
+        dest.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["kaggle", "datasets", "download", "-p", str(dest), "--unzip", slug],
+            check=True,
+        )
+        print(f"  done: dataset/{name}")
+
+
+if __name__ == "__main__":
+    import sys
+    if "--kaggle" in sys.argv:
+        download_kaggle()
+    elif "--hf" in sys.argv:
+        download_hf()
+    else:
+        download_hf()
+        download_kaggle()
