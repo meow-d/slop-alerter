@@ -158,23 +158,20 @@ def extract_synthetic_subreddit():
 
 
 def extract_hate_speech():
-    """Yield {text, label} from hate speech detection dataset (Kaggle).
+    """Yield {text, label: 'ai'} from hate speech detection dataset (Kaggle).
 
-    This is a hate speech detection dataset, not AI/human. However it's
-    listed as selected and trust A (synthetic). The 'ai' label here means
-    AI-generated content. We need to check the actual format after download.
+    All 1,829 rows are synthetic AI-generated social media posts (Twitter/Reddit)
+    with hate speech labels (hateful/offensive/neutral). The text is clearly
+    machine-generated (nonsensical sentences with template phrases).
+    All rows are labeled 'ai' for our purposes.
     """
     for path in _find_csv("dataset/hate_speech"):
         with open(path, encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for row in reader:
-                text = (row.get("text") or row.get("content") or row.get("tweet") or "").strip()
-                if not text:
-                    continue
-                # This dataset is about hate speech detection, not AI detection.
-                # Skip for now - we need to inspect the actual format.
-                # TODO: inspect after download
-                pass
+                text = (row.get("text") or "").strip()
+                if text:
+                    yield {"text": text, "label": "ai"}
 
 
 def extract_synthetic_tweets():
@@ -304,6 +301,73 @@ def extract_twitter():
             yield {"text": text, "label": "human"}
 
 
+def extract_aigtbench():
+    """Yield {text, label} from AIGTBench parquet shards.
+
+    label: 0=human, 1=ai. Columns: text, label, model, social_media_platform.
+    Train + test splits, 4 parquet shards total.
+    """
+    for path in sorted(Path("dataset/aigtbench/data").glob("*.parquet")):
+        table = pq.read_table(path, columns=["text", "label"])
+        texts = table.column("text").to_pylist()
+        labels = table.column("label").to_pylist()
+        for text, label in zip(texts, labels):
+            text = text.strip() if text else ""
+            if not text:
+                continue
+            yield {"text": text, "label": "ai" if str(label) == "1" else "human"}
+
+
+def extract_unmasking():
+    """Yield {text, label} from Unmasking-the-Imposters JSONL files.
+
+    9 subsets, each with train/val/test.json. label: 0=human, 1=ai.
+    Human tweets are identical across subsets, so dedup handles that.
+    """
+    base = Path("dataset/unmasking")
+    if not base.exists():
+        return
+    for subset_dir in sorted(base.iterdir()):
+        if not subset_dir.is_dir() or subset_dir.name.startswith("."):
+            continue
+        for split in ("train", "val", "test"):
+            path = subset_dir / f"{split}.json"
+            if not path.exists():
+                continue
+            with open(path) as f:
+                for line in f:
+                    row = json.loads(line)
+                    text = (row.get("text") or "").strip()
+                    label = row.get("label")
+                    if text and label == 1:
+                        yield {"text": text, "label": "ai"}
+                    elif text and label == 0:
+                        yield {"text": text, "label": "human"}
+
+
+def extract_raid():
+    """Yield {text, label} from RAID train_none.csv.
+
+    CSV columns: id, adv_source_id, source_id, model, decoding, repetition_penalty,
+    attack, domain, title, prompt, generation.
+    model='human' for human text, otherwise AI. Text is in 'generation' column.
+    """
+    path = Path("dataset/raid/train_none.csv")
+    if not path.exists():
+        return
+    with open(path, encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            text = (row.get("generation") or "").strip()
+            if not text:
+                continue
+            model = row.get("model", "")
+            if model == "human":
+                yield {"text": text, "label": "human"}
+            else:
+                yield {"text": text, "label": "ai"}
+
+
 def dedup(records):
     """Yield records with unique text (by hash)."""
     seen = set()
@@ -323,12 +387,16 @@ SOURCES = [
     ("chatgpt_scraped", extract_chatgpt_scraped),
     ("linkedin_posts", extract_linkedin_posts),
     ("synthetic_subreddit", extract_synthetic_subreddit),
+    ("hate_speech", extract_hate_speech),
     ("sentiment140", extract_sentiment140),
     ("reddit_ds_posts", extract_reddit_ds_posts),
     ("reddit_1m_comments", extract_reddit_1m_comments),
     ("linkedin_influencers", extract_linkedin_influencers),
     ("synthetic", extract_synthetic),
     ("twitter", extract_twitter),
+    ("aigtbench", extract_aigtbench),
+    ("unmasking", extract_unmasking),
+    ("raid", extract_raid),
 ]
 
 

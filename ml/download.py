@@ -9,12 +9,14 @@ from pathlib import Path
 
 from huggingface_hub import hf_hub_download, snapshot_download
 
-# HuggingFace snapshot downloads (full repo)
+# HuggingFace (full repo)
 HF_SNAPSHOTS = {
     "llmtrace": "iitolstykh/LLMTrace_classification",
     "claude_fable": "armand0e/claude-fable-5-claude-code",
     "claude_opus": "angrygiraffe/claude-opus-4.6-4.7-reasoning-8.7k",
     "chatgpt_scraped": "ar852/scraped-chatgpt-conversations",
+    "aigtbench": "tarryzhang/AIGTBench",
+    "unmasking": "redasers/Unmasking-the-Imposters",
 }
 
 # HuggingFace single-file downloads (parquet shards)
@@ -24,6 +26,11 @@ HF_FILES = [
 
 # download as snapshot
 HF_SNAPSHOTS["mage"] = "yaful/MAGE"
+
+# wget downloads
+WGET_DOWNLOADS = [
+    ("raid", "https://dataset.raid-bench.xyz/train_none.csv"),
+]
 
 # Kaggle datasets
 # format: (local_name, kaggle_slug)
@@ -74,12 +81,29 @@ def download_kaggle():
         print(f"  done: dataset/{name}")
 
 
+def download_wget():
+    for name, url in WGET_DOWNLOADS:
+        dest = Path(f"dataset/{name}")
+        dest.mkdir(parents=True, exist_ok=True)
+        filename = url.split("/")[-1]
+        filepath = dest / filename
+        if filepath.exists():
+            print(f"  skip {name} (already downloaded)")
+            continue
+        print(f"Downloading {name} ({url})...")
+        subprocess.run(["wget", "-q", "--show-progress", "-O", str(filepath), url], check=True)
+        print(f"  done: dataset/{name}/{filename}")
+
+
 if __name__ == "__main__":
     import sys
     if "--kaggle" in sys.argv:
         download_kaggle()
     elif "--hf" in sys.argv:
         download_hf()
+    elif "--wget" in sys.argv:
+        download_wget()
     else:
         download_hf()
+        download_wget()
         download_kaggle()

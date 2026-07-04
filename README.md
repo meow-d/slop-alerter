@@ -10,7 +10,9 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
   - [x] dedup
   - [x] train fasttext model
   - [x] add more datasets
+  - [x] new dataset list
   - [ ] improve model
+  - [ ] try other approaches
 - [x] extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
@@ -75,6 +77,27 @@ needs to be lightweight
   - trust: B
   - status: not selected
 
+- redasers/Unmasking-the-Imposters
+  - year: 2025
+  - rows: 79740
+  - genre: social (unspecified)
+  - trust: B
+  - status: selected
+
+- tarryzhang/AIGTBench
+  - year: 2024
+  - rows: 845497
+  - genre: social (reddit, medium, quora)
+  - trust: B
+  - status: selected
+
+- liamdugan/raid
+  - year: 2024
+  - rows: 4981100
+  - genre: general (News, Books, Abstracts, Reviews, Reddit, Recipes, Wikipedia, Poetry)
+  - link: https://github.com/liamdugan/raid
+  - note: claims to be comprehensive than any other dataset. also a leaderboard, though it's extemely benchmaxxed
+
 - https://www.kaggle.com/datasets/alitaqishah/ai-vs-human-text-classification-dataset-2026
   - year: 2026
   - genre: general
@@ -105,13 +128,6 @@ needs to be lightweight
   - note: need to preprocess to remove all tool calls and reasoning, only leaving user facing ai output. might be unsuitable for task, but it's likely the only claude slop we can use.
   - status: selected
 
-- WithinUsAI/claude_mythos_distilled_25k
-  - year: 2026
-  - genre: chatbot
-  - trust: A
-  - note: preprocessing needed
-  - status: not selected
-
 - angrygiraffe/claude-opus-4.6-4.7-reasoning-8.7k
   - year: 2026
   - genre: chatbot
@@ -119,10 +135,24 @@ needs to be lightweight
   - note: preprocessing needed
   - status: selected
 
-- WithinUsAI/GPT_5.5_Distilled
+- ar852/scraped-chatgpt-conversations
   - year: 2026
-  - rows: 18200
+  - rows: 100000+ conversations
   - genre: chatbot
+  - trust: A
+  - note: preprocessing needed
+  - status: selected
+
+- ytz20/LMSYS-Chat-GPT-5-Chat-Response
+  - year: 2025
+  - rows: 192493
+  - trust: A
+  - note: preprocessing needed
+  - status: selected
+
+- routellm/gpt4_dataset
+  - year: 2024
+  - rows: 119101
   - trust: A
   - note: preprocessing needed
   - status: selected
@@ -143,7 +173,7 @@ needs to be lightweight
   - year: 2024
   - trust: A
   - note: despite the year, severely outdated model selections
-  - status: selected
+  - status: not selected
 
 - https://www.kaggle.com/datasets/atharvasoundankar/gen-ai-misinformation-detection-datase-20242025
   - year: 2024
@@ -156,6 +186,7 @@ needs to be lightweight
   - genre: social (linkedin)
   - trust: A
   - rows: 447
+  - status: selected
 
 ### human
 - https://www.kaggle.com/datasets/kazanova/sentiment140
