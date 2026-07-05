@@ -11,6 +11,14 @@ const HIGHLIGHT_CLASS = "slop-highlight";
 
 const SITES = [reddit, bsky, twitter, article]; // first match wins
 
+/** Lightweight way to check if text is English. Unfortunately the model handles non-English text poorly */
+function isMostlyNonLatin(text: string): boolean {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  if (letters.length === 0) return false;
+  const nonLatin = letters.filter((c) => !/\p{Script=Latin}/u.test(c));
+  return nonLatin.length / letters.length > 0.2;
+}
+
 function predict(text: string): Promise<Prediction> {
   return new Promise((resolve) => {
     chrome.runtime.sendMessage({ type: "predict", text }, (response) => {
@@ -72,6 +80,7 @@ function analyzeNew() {
   if (DEBUG) console.log("[slop] analyzeNew", blocks.length, "new blocks");
   for (const { text, elements } of blocks) {
     for (const el of elements) analyzed.add(el);
+    if (isMostlyNonLatin(text)) continue;
     predict(text).then(({ label, confidence }) => {
       if (DEBUG) console.log("[slop] block result", label, confidence, text);
       for (const el of elements) showBlockResult(el, label, confidence);

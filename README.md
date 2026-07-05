@@ -20,7 +20,8 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
   - [x] select to analyze
   - [x] auto analyze text
   - [ ] linkedin integration
-  - [ ] skip chinese/japanese text?
+  - [ ] poor performance on articles
+  - [x] skip non english text
 
 ## folder structure
 - ml/ - uv python project
