@@ -4,7 +4,7 @@ const POST_SELECTOR = '[data-testid^="feedItem-by-"],[data-testid^="postThreadIt
 const MIN_CHARS = 30;
 
 function postText(el: Element): string {
-  return Array.from(el.querySelectorAll('[data-testid="postText"]'))
+  return Array.from(el.querySelectorAll('[data-word-wrap="1"]'))
     .map((s) => s.textContent?.trim() ?? "")
     .filter(Boolean)
     .join("\n");

@@ -11,13 +11,16 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
   - [x] train fasttext model
   - [x] add more datasets
   - [x] new dataset list
-  - [ ] improve model
-  - [ ] try other approaches
+  - [x] try rule-based approach
+  - [x] try transformers/bert-based approach
+  - [x] rerun fasttext training
 - [x] extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
   - [x] select to analyze
   - [x] auto analyze text
+  - [ ] linkedin integration
+  - [ ] skip chinese/japanese text?
 
 ## folder structure
 - ml/ - uv python project

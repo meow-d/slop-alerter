@@ -1,4 +1,4 @@
-import { Prediction, Block } from "./utils.ts";
+import { Prediction, Block, toMarkdown } from "./utils.ts";
 import * as reddit from "./sites/reddit.ts";
 import * as bsky from "./sites/bsky.ts";
 import * as twitter from "./sites/twitter.ts";
@@ -29,7 +29,7 @@ function showFloatingDiv(x: number, y: number, label: string, confidence: number
   const div = document.createElement("div");
   div.className = "slop-popup";
   div.innerHTML = `
-    <span class="slop-label slop-${label}">${label === "ai" ? "Probably AI" : "Probably Human"}</span>
+    <span class="slop-label slop-${label}">${label === "ai" ? "AI?" : "Human"}</span>
     <span class="slop-confidence">${(confidence * 100).toFixed(1)}%</span>
     <button class="slop-close" aria-label="Close">&times;</button>
   `;
@@ -96,10 +96,13 @@ if (reddit.matches() || bsky.matches() || twitter.matches()) {
 
 chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
   if (msg.type === "analyze") {
-    if (DEBUG) console.log("[slop] analyze", msg.text.slice(0, 80));
     const sel = window.getSelection();
     const rect = sel?.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
-    predict(msg.text).then(({ label, confidence }) => {
+    const container = document.createElement("div");
+    if (sel?.rangeCount) container.appendChild(sel.getRangeAt(0).cloneContents());
+    const text = container.hasChildNodes() ? toMarkdown(container) : msg.text;
+    if (DEBUG) console.log("[slop] analyze", text.slice(0, 80));
+    predict(text).then(({ label, confidence }) => {
       if (DEBUG) console.log("[slop] analyze result", label, confidence);
       if (label === "ai") highlightSelection();
       if (rect) showFloatingDiv(rect.left + window.scrollX, rect.bottom + window.scrollY, label, confidence);

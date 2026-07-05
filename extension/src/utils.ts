@@ -57,6 +57,10 @@ export function toMarkdown(el: Element): string {
       case "code": return `\`${inner}\``;
       case "pre": return `\`\`\`\n${inner}\n\`\`\`\n`;
       case "li": return `- ${inner}\n`;
+      case "a": {
+        const href = e.getAttribute("href");
+        return href ? `[${inner}](${href})` : inner;
+      }
       case "p": case "div": case "section": case "article": return `${inner}\n`;
       case "br": return "\n";
       case "script": case "style": return "";

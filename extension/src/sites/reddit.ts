@@ -22,7 +22,7 @@ export function getBlocks(): Block[] {
   const comments = Array.from(document.querySelectorAll("shreddit-comment"))
     .map((el) => {
       const body = el.querySelector('[id$="-comment-rtjson-content"]');
-      return { text: body ? toMarkdown(body) : "", elements: [el] };
+      return { text: body ? toMarkdown(body) : "", elements: body ? [body] : [] };
     })
     .filter((b) => b.text.length >= 80);
 

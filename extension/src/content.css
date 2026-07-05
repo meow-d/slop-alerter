@@ -1,5 +1,5 @@
 .slop-highlight {
-  background-color: rgba(255, 255, 0, 0.2);
+  background-color: rgba(255, 255, 0, 0.2) !important;
 }
 
 .slop-popup {
@@ -7,20 +7,26 @@
   z-index: 2147483647;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 4px;
+  padding: 2px 5px;
   background: #fff;
-  border: 1px solid #ddd;
+  border: 1px solid #cacaca;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  font: 14px sans-serif;
+  box-shadow: rgba(0, 0, 0, 0.35) 2px 2px 16px 0px;
+  font: 12px sans-serif;
 }
 
 .slop-label {
   font-weight: bold;
 }
-.slop-ai { color: #c62828; }
-.slop-human { color: #2e7d32; }
+
+.slop-ai {
+  color: #c62828;
+}
+
+.slop-human {
+  color: #2e7d32;
+}
 
 .slop-confidence {
   color: #666;
@@ -30,9 +36,11 @@
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 14px;
   color: #999;
-  padding: 0 2px;
-  line-height: 1;
+  height: 1em;
 }
-.slop-close:hover { color: #333; }
+
+.slop-close:hover {
+  color: #333;
+}

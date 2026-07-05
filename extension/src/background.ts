@@ -83,7 +83,7 @@ function initBackend() {
 // Load on every service worker startup, not just install
 initBackend();
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason }) => {
   chrome.contextMenus.create({
     id: "analyze-slop",
     title: "Analyze for AI slop",
@@ -95,15 +95,17 @@ chrome.runtime.onInstalled.addListener(() => {
     contexts: ["page"],
   });
   initBackend();
+
+  if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "analyze-slop") {
     chrome.tabs.sendMessage(tab!.id!, { type: "analyze", text: info.selectionText })
-      .catch(() => {});
+      .catch(() => { });
   } else if (info.menuItemId === "analyze-all") {
     chrome.tabs.sendMessage(tab!.id!, { type: "analyze-all" })
-      .catch(() => {});
+      .catch(() => { });
   }
 });
 
