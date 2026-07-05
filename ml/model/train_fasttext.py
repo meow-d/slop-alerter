@@ -39,13 +39,13 @@ if __name__ == "__main__":
         input=str(MODEL_DIR / "train.ft"),
         epoch=25,
         lr=1.0,
+        dim=100,
+        bucket=100000,
+        thread=8,
         wordNgrams=2,
-        dim=50,
+        minCount=20,
         minn=3,
         maxn=3,
-        bucket=50000,
-        thread=8,
-        verbose=2,
     )
 
     model.save_model(str(MODEL_DIR / "model.bin"))
