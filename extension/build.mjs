@@ -10,7 +10,7 @@ const DEV = process.argv.includes("--dev");
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
 
-for (const f of ["manifest.json", "content.css", "offscreen.html"]) {
+for (const f of ["manifest.json", "content.css", "offscreen.html", "welcome.html"]) {
   let content = readFileSync(`${SRC}/${f}`, "utf8");
   content = content.replaceAll("__DEV__", DEV ? "true" : "false");
   writeFileSync(`${DIST}/${f}`, content);
@@ -57,8 +57,8 @@ for (const f of [
 
 cpSync(`${FT}`, `${DIST}/fasttext`, { recursive: true });
 
-const ftzPath = "../ml/model.ftz";
-const binPath = "../ml/model.bin";
+const ftzPath = "../ml/model/model.ftz";
+const binPath = "../ml/model/model.bin";
 if (existsSync(ftzPath)) {
   copyFileSync(ftzPath, `${DIST}/model.bin`);
   console.log("✓ model.ftz copied (quantized)");
