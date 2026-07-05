@@ -401,24 +401,28 @@ SOURCES = [
 
 
 if __name__ == "__main__":
-    records = []
-    for name, fn in SOURCES:
-        n = len(records)
-        try:
-            records.extend(fn())
-        except Exception as e:
-            print(f"  {name}: ERROR - {e}")
-            continue
-        added = len(records) - n
-        if added > 0:
-            print(f"  +{added} from {name}")
-        else:
-            print(f"  +0 from {name} (empty or missing)")
-
-    records = list(dedup(records))
+    seen = set()
+    total = 0
+    ai = 0
+    human = 0
     with open("data.jsonl", "w") as f:
-        for r in records:
-            f.write(json.dumps(r) + "\n")
-    ai = sum(1 for r in records if r["label"] == "ai")
-    human = sum(1 for r in records if r["label"] == "human")
-    print(f"Wrote {len(records)} records ({ai} ai, {human} human) to data.jsonl")
+        for name, fn in SOURCES:
+            n = 0
+            try:
+                for r in fn():
+                    h = hashlib.md5(r["text"].encode()).hexdigest()
+                    if h in seen:
+                        continue
+                    seen.add(h)
+                    f.write(json.dumps(r) + "\n")
+                    total += 1
+                    if r["label"] == "ai":
+                        ai += 1
+                    else:
+                        human += 1
+                    n += 1
+            except Exception as e:
+                print(f"  {name}: ERROR - {e}")
+                continue
+            print(f"  +{n} from {name}")
+    print(f"Wrote {total} records ({ai} ai, {human} human) to data.jsonl")

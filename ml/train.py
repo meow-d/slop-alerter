@@ -13,33 +13,41 @@ def to_fasttext_line(record):
 
 
 if __name__ == "__main__":
-    with open("data.jsonl") as f:
-        records = [json.loads(line) for line in f]
+    # Stream data.jsonl to train.ft/valid.ft without loading into memory.
+    train_count = 0
+    valid_count = 0
+    with open("data.jsonl") as fin, \
+         open("train.ft", "w") as ftrain, \
+         open("valid.ft", "w") as fvalid:
+        for line in fin:
+            record = json.loads(line)
+            ft_line = to_fasttext_line(record)
+            if random.random() < 0.9:
+                ftrain.write(ft_line + "\n")
+                train_count += 1
+            else:
+                fvalid.write(ft_line + "\n")
+                valid_count += 1
 
-    random.shuffle(records)
-    split = int(len(records) * 0.9)
-    train, valid = records[:split], records[split:]
-
-    for name, data in (("train.ft", train), ("valid.ft", valid)):
-        with open(name, "w") as f:
-            for r in data:
-                f.write(to_fasttext_line(r) + "\n")
+    print(f"Split: {train_count} train, {valid_count} valid")
 
     model = fasttext.train_supervised(
         input="train.ft",
         epoch=25,
         lr=1.0,
         wordNgrams=2,
-        dim=100,
+        dim=50,
         minn=3,
-        maxn=6,
+        maxn=3,
+        bucket=50000,
+        thread=8,
         verbose=2,
     )
 
     model.save_model("model.bin")
     model.quantize(input="train.ft", retrain=True)
     model.save_model("model.ftz")
-    print(f"Saved model.bin + model.ftz ({len(train)} train, {len(valid)} valid)")
+    print(f"Saved model.bin + model.ftz ({train_count} train, {valid_count} valid)")
 
     n, p, r = model.test("valid.ft")
     print(f"Validation: P={p:.4f} R={r:.4f} ({n} samples)")
