@@ -21,10 +21,30 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
 
 ## folder structure
 - ml/ - uv python project
-  - dataset/
+  - dataset/ - downloaded datasets (gitignored)
+  - data.jsonl - standardized dataset (gitignored)
+  - download.py - kaggle/huggingface dataset downloader
+  - generate.py - generate synthetic data, untested and unused
+  - preprocess.py - standardize all datasets into data.jsonl with {text, label}
+  - train.py - transformer version
+  - train_fasttext.py - fasttext version
+  - heuristics.py - rule-based version
+  - eval_heuristics.py - evaluate heuristics on N samples from each dataset source
+  - review.py - review model predictions
+
 - extension/ - pnpm js project
   - src/ - source files
-  - dist/ - built extension (load this in chrome://extensions)
+    - background.ts - service worker
+    - offscreen.html - offscreen page because getting things to work in a service worker is a pain
+    - offscreen.ts
+    - utils.ts
+    - manifest.json
+    - content.ts - pretty much the entrypoint
+    - content.css
+    - sites/ - site integrations
+  - test/
+  - dist/
+  - build.mjs
 
 ## extension
 - select > rightclick makes a popup that analyzes
@@ -61,7 +81,7 @@ needs to be lightweight
   - genre: general
   - trust: B
   - note: need to filter out english only
-  - status: selected
+  - status: not selected
 
 - yaful/MAGE
   - year: 2024
@@ -69,7 +89,7 @@ needs to be lightweight
   - trust: B
   - genre: general
   - note: the huggingface user has a model with the same name. the real url is datasets/yaful/MAGE
-  - status: selected
+  - status: not selected
 
 - https://www.kaggle.com/datasets/tsqmsds2023fastnulhr/llm-fake
   - year: 2023
@@ -97,9 +117,11 @@ needs to be lightweight
   - genre: general (News, Books, Abstracts, Reviews, Reddit, Recipes, Wikipedia, Poetry)
   - link: https://github.com/liamdugan/raid
   - note: claims to be comprehensive than any other dataset. also a leaderboard, though it's extemely benchmaxxed
+  - status: partial selected (filter reddit only)
 
 - https://www.kaggle.com/datasets/alitaqishah/ai-vs-human-text-classification-dataset-2026
   - year: 2026
+  - rows: 966
   - genre: general
   - trust: C
   - status: not selected
@@ -121,6 +143,13 @@ needs to be lightweight
   - status: not selected
 
 ### fully synthetic
+- SimulaMet/moltbook-observatory-archive
+  - year: 2026
+  - rows: 4796696 (3.1M posts + 1.7M comments)
+  - trust: A
+  - note: AI-agent-only social network. perfect distribution match for social media slop detection
+  - status: selected
+
 - armand0e/claude-fable-5-claude-code
   - year: 2026
   - genre: chatbot
@@ -136,7 +165,7 @@ needs to be lightweight
   - status: selected
 
 - ar852/scraped-chatgpt-conversations
-  - year: 2026
+  - year: 2023
   - rows: 100000+ conversations
   - genre: chatbot
   - trust: A
@@ -161,13 +190,13 @@ needs to be lightweight
   - year: 2025
   - genre: social
   - trust: A
-  - status: selected
+  - status: not selected
 
 - https://www.kaggle.com/datasets/ziya07/hate-speech-detection-dataset-for-social-media
   - year: 2025
   - genre: social
   - trust: A
-  - status: selected
+  - status: not selected
 
 - https://www.kaggle.com/datasets/rjschwarz/synthetic-tweets-dataset
   - year: 2024
@@ -175,17 +204,11 @@ needs to be lightweight
   - note: despite the year, severely outdated model selections
   - status: not selected
 
-- https://www.kaggle.com/datasets/atharvasoundankar/gen-ai-misinformation-detection-datase-20242025
-  - year: 2024
-  - trust: A
-  - note: has platform labels
-  - status: selected
-
 - ShayanShamsi/prompt_to_linkedin_post
   - year: 2024
+  - rows: 447
   - genre: social (linkedin)
   - trust: A
-  - rows: 447
   - status: selected
 
 ### human
