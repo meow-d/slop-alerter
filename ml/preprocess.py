@@ -260,6 +260,35 @@ SOURCES = [
 ]
 
 
+def balance(path="data.jsonl"):
+    """Downsample majority class to match minority class count in-place."""
+    import os
+    import random
+
+    random.seed(42)
+    counts = {"ai": 0, "human": 0}
+    with open(path) as f:
+        for line in f:
+            counts[json.loads(line)["label"]] += 1
+
+    minority = min(counts.values())
+    majority = "ai" if counts["ai"] > counts["human"] else "human"
+    keep_prob = minority / counts[majority]
+
+    kept = {"ai": 0, "human": 0}
+    with open(path) as fin, open(f"{path}.tmp", "w") as fout:
+        for line in fin:
+            label = json.loads(line)["label"]
+            if label == majority and random.random() > keep_prob:
+                continue
+            fout.write(line)
+            kept[label] += 1
+
+    os.replace(f"{path}.tmp", path)
+    print(f"Balanced: {kept['ai']} ai, {kept['human']} human (dropped {counts[majority] - kept[majority]} {majority})")
+    print(f"Wrote {kept['ai'] + kept['human']} records ({kept['ai']} ai, {kept['human']} human) to {path}")
+
+
 if __name__ == "__main__":
     seen = set()
     total = 0
@@ -286,3 +315,4 @@ if __name__ == "__main__":
                 continue
             print(f"  +{n} from {name}")
     print(f"Wrote {total} records ({ai} ai, {human} human) to data.jsonl")
+    balance()

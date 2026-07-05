@@ -6,25 +6,23 @@ CAP = 3
 
 
 def em_dash(text):
-    """Count em dashes."""
-    return text.count("\u2014")
+    return text.count("\u2014") # —
 
 
 def semicolon(text):
-    """Count semicolons."""
     return text.count(";")
 
 
 def arrow(text):
-    """Count arrow symbols."""
-    return text.count("\u2192")
+    return text.count("\u2192") # →
 
 
 def plus_conjunction(text):
-    """Count + used as conjunction: 'word + word'."""
+    """Count the pattern 'word + word'"""
     return len(re.findall(r"\b\w+\s*\+\s*\w+\b", text))
 
 
+# TODO ok this is a midunderstanding
 def paren_plus(text):
     """Count (+) pattern."""
     return text.count("(+)")
@@ -238,7 +236,6 @@ def chatgpt_length(text):
     return 0
 
 
-# Uncontracted forms that AI tends to use instead of contractions
 UNCONTRACTED = re.compile(
     r"\b(do not|cannot|can not|it is|i am|you are|they are|we are|that is|"
     r"is not|are not|was not|were not|have not|has not|had not|"
