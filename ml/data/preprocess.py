@@ -7,15 +7,18 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+DATA_DIR = Path(__file__).parent / "dataset"
+OUT = Path(__file__).parent / "data.jsonl"
 
-def _find_csv(directory: str) -> list[Path]:
+
+def _find_csv(directory) -> list[Path]:
     """Find all CSV files in a directory, sorted by name."""
     return sorted(Path(directory).glob("*.csv"))
 
 
 def extract_claude_fable():
     """Yield {text, label: 'ai'} from claude-fable-5 traces (assistant text blocks only)."""
-    for path in sorted(glob.glob("dataset/claude_fable/*.jsonl")):
+    for path in sorted(glob.glob(str(DATA_DIR / "claude_fable" / "*.jsonl"))):
         with open(path) as f:
             for line in f:
                 row = json.loads(line)
@@ -33,7 +36,7 @@ def extract_claude_fable():
 
 def extract_linkedin_posts():
     """Yield {text, label: 'ai'} from prompt_to_linkedin_post parquet."""
-    path = Path("dataset/linkedin_posts/data/train-00000-of-00001.parquet")
+    path = DATA_DIR / "linkedin_posts" / "data" / "train-00000-of-00001.parquet"
     if not path.exists():
         return
     table = pq.read_table(path)
@@ -59,7 +62,7 @@ def extract_sentiment140():
     CSV with no header: polarity, id, date, query, user, text
     All tweets are human (pre-2017, pre-ChatGPT).
     """
-    for path in _find_csv("dataset/sentiment140"):
+    for path in _find_csv(DATA_DIR / "sentiment140"):
         with open(path, encoding="latin-1") as f:
             reader = csv.reader(f)
             for row in reader:
@@ -74,7 +77,7 @@ def extract_reddit_ds_posts():
 
     Reddit posts from 2022 (pre-ChatGPT). Use title + post column.
     """
-    for path in _find_csv("dataset/reddit_ds_posts"):
+    for path in _find_csv(DATA_DIR / "reddit_ds_posts"):
         with open(path, encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for row in reader:
@@ -90,7 +93,7 @@ def extract_reddit_1m_comments():
 
     Comments from 2019 (pre-ChatGPT).
     """
-    for path in _find_csv("dataset/reddit_1m_comments"):
+    for path in _find_csv(DATA_DIR / "reddit_1m_comments"):
         with open(path, encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for row in reader:
@@ -104,7 +107,7 @@ def extract_linkedin_influencers():
 
     LinkedIn posts from influencers (2021, pre-ChatGPT).
     """
-    for path in _find_csv("dataset/linkedin_influencers"):
+    for path in _find_csv(DATA_DIR / "linkedin_influencers"):
         with open(path, encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for row in reader:
@@ -115,7 +118,7 @@ def extract_linkedin_influencers():
 
 def extract_synthetic():
     """Yield {text, label: 'ai'} from generated synthetic slop."""
-    path = Path("dataset/synthetic/synthetic.jsonl")
+    path = DATA_DIR / "synthetic" / "synthetic.jsonl"
     if not path.exists():
         return
     with open(path) as f:
@@ -132,7 +135,7 @@ def extract_aigtbench():
     label: 0=human, 1=ai. Columns: text, label, model, social_media_platform.
     Train + test splits, 4 parquet shards total.
     """
-    for path in sorted(Path("dataset/aigtbench/data").glob("*.parquet")):
+    for path in sorted((DATA_DIR / "aigtbench" / "data").glob("*.parquet")):
         table = pq.read_table(path, columns=["text", "label"])
         texts = table.column("text").to_pylist()
         labels = table.column("label").to_pylist()
@@ -149,7 +152,7 @@ def extract_unmasking():
     9 subsets, each with train/val/test.json. label: 0=human, 1=ai.
     Human tweets are identical across subsets, so dedup handles that.
     """
-    base = Path("dataset/unmasking")
+    base = DATA_DIR / "unmasking"
     if not base.exists():
         return
     for subset_dir in sorted(base.iterdir()):
@@ -178,7 +181,7 @@ def extract_raid():
     model='human' for human text, otherwise AI. Text is in 'generation' column.
     Only reddit domain rows are included per dataset selection criteria.
     """
-    path = Path("dataset/raid/train_none.csv")
+    path = DATA_DIR / "raid" / "train_none.csv"
     if not path.exists():
         return
     with open(path, encoding="utf-8") as f:
@@ -202,7 +205,7 @@ def extract_lmsys():
     Columns: id, content (list of {content, role}), teacher_response, category, ...
     teacher_response is the GPT-5 response — that's the AI text we want.
     """
-    base = Path("dataset/lmsys/data")
+    base = DATA_DIR / "lmsys" / "data"
     if not base.exists():
         return
     for path in sorted(base.glob("train-*.parquet")):
@@ -220,7 +223,7 @@ def extract_moltbook():
     Date-partitioned parquet files under data/posts/ and data/comments/.
     Posts: use title + content. Comments: use content.
     """
-    base = Path("dataset/moltbook/data")
+    base = DATA_DIR / "moltbook" / "data"
     for table in ("posts", "comments"):
         directory = base / table
         if not directory.exists():
@@ -260,11 +263,12 @@ SOURCES = [
 ]
 
 
-def balance(path="data.jsonl"):
+def balance(path=None):
     """Downsample majority class to match minority class count in-place."""
     import os
     import random
 
+    path = path or OUT
     random.seed(42)
     counts = {"ai": 0, "human": 0}
     with open(path) as f:
@@ -294,7 +298,7 @@ if __name__ == "__main__":
     total = 0
     ai = 0
     human = 0
-    with open("data.jsonl", "w") as f:
+    with open(OUT, "w") as f:
         for name, fn in SOURCES:
             n = 0
             try:
@@ -314,5 +318,5 @@ if __name__ == "__main__":
                 print(f"  {name}: ERROR - {e}")
                 continue
             print(f"  +{n} from {name}")
-    print(f"Wrote {total} records ({ai} ai, {human} human) to data.jsonl")
+    print(f"Wrote {total} records ({ai} ai, {human} human) to {OUT}")
     balance()

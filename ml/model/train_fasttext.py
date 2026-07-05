@@ -1,8 +1,12 @@
 """Train a fasttext model on the standardized data.jsonl."""
 import json
 import random
+from pathlib import Path
 
 import fasttext
+
+DATA_JSONL = Path(__file__).parent.parent / "data" / "data.jsonl"
+MODEL_DIR = Path(__file__).parent
 
 random.seed(42)
 
@@ -16,9 +20,9 @@ if __name__ == "__main__":
     # Stream data.jsonl to train.ft/valid.ft without loading into memory.
     train_count = 0
     valid_count = 0
-    with open("data.jsonl") as fin, \
-         open("train.ft", "w") as ftrain, \
-         open("valid.ft", "w") as fvalid:
+    with open(DATA_JSONL) as fin, \
+         open(MODEL_DIR / "train.ft", "w") as ftrain, \
+         open(MODEL_DIR / "valid.ft", "w") as fvalid:
         for line in fin:
             record = json.loads(line)
             ft_line = to_fasttext_line(record)
@@ -32,7 +36,7 @@ if __name__ == "__main__":
     print(f"Split: {train_count} train, {valid_count} valid")
 
     model = fasttext.train_supervised(
-        input="train.ft",
+        input=str(MODEL_DIR / "train.ft"),
         epoch=25,
         lr=1.0,
         wordNgrams=2,
@@ -44,10 +48,10 @@ if __name__ == "__main__":
         verbose=2,
     )
 
-    model.save_model("model.bin")
-    model.quantize(input="train.ft", retrain=True)
-    model.save_model("model.ftz")
+    model.save_model(str(MODEL_DIR / "model.bin"))
+    model.quantize(input=str(MODEL_DIR / "train.ft"), retrain=True)
+    model.save_model(str(MODEL_DIR / "model.ftz"))
     print(f"Saved model.bin + model.ftz ({train_count} train, {valid_count} valid)")
 
-    n, p, r = model.test("valid.ft")
+    n, p, r = model.test(str(MODEL_DIR / "valid.ft"))
     print(f"Validation: P={p:.4f} R={r:.4f} ({n} samples)")

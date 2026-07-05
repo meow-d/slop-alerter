@@ -1,4 +1,4 @@
-"""Heuristic AI slop detector — rule-based scoring system."""
+"""Rule based ai content detector using heuristics"""
 import re
 import sys
 
@@ -236,6 +236,7 @@ def chatgpt_length(text):
     return 0
 
 
+# TODO remove
 UNCONTRACTED = re.compile(
     r"\b(do not|cannot|can not|it is|i am|you are|they are|we are|that is|"
     r"is not|are not|was not|were not|have not|has not|had not|"
@@ -247,55 +248,55 @@ UNCONTRACTED = re.compile(
 
 
 def contraction_avoidance(text):
-    """Count uncontracted forms ('do not' instead of 'don't'). Graded: more = higher score."""
+    """Count uncontracted forms ('do not' instead of 'don't')"""
     return len(UNCONTRACTED.findall(text))
 
 
 RULES = [
     # Punctuation
-    ("em_dash",              2, em_dash),
-    ("semicolon",            1, semicolon),
-    ("arrow",                3, arrow),
-    ("plus_conjunction",     2, plus_conjunction),
-    ("paren_plus",           3, paren_plus),
-    ("no_x_no_y",            3, no_x_no_y),
+    ("em_dash",                2, em_dash),
+    ("semicolon",              1, semicolon),
+    ("arrow",                  3, arrow),
+    ("plus_conjunction",       2, plus_conjunction),
+    ("paren_plus",             3, paren_plus),
+    ("no_x_no_y",              3, no_x_no_y),
     ("punctuation_perfection", 1, punctuation_perfection),
-    ("curly_quotes",         1, curly_quotes),
+    ("curly_quotes",           1, curly_quotes),
 
     # Markdown formatting
-    ("markdown_bold",        2, markdown_bold),
-    ("markdown_lists",       1, markdown_lists),
-    ("bold_list_items",      3, bold_list_items),
-    ("emoji_formatting",     2, emoji_formatting),
+    ("markdown_bold",          2, markdown_bold),
+    ("markdown_lists",         1, markdown_lists),
+    ("bold_list_items",        3, bold_list_items),
+    ("emoji_formatting",       2, emoji_formatting),
 
     # Specific phrases
-    ("genuinely",            3, genuinely),
-    ("fair_enough",          2, fair_enough),
-    ("worth_ing",            2, worth_ing),
-    ("push_back",            2, push_back),
-    ("as_ai_model",          10, as_ai_model),
-    ("chatgpt_phrases",      5, chatgpt_phrases),
-    ("uncomfortable_truth",  3, uncomfortable_truth),
-    ("how_it_works",         2, how_it_works),
-    ("utm_chatgpt",          10, utm_chatgpt),
+    ("genuinely",              3, genuinely),
+    ("fair_enough",            2, fair_enough),
+    ("worth_ing",              2, worth_ing),
+    ("push_back",              2, push_back),
+    ("as_ai_model",            10, as_ai_model),
+    ("chatgpt_phrases",        5, chatgpt_phrases),
+    ("uncomfortable_truth",    3, uncomfortable_truth),
+    ("how_it_works",           2, how_it_works),
+    ("utm_chatgpt",            10, utm_chatgpt),
 
     # Speech patterns
-    ("the_x_is_real",        3, the_x_is_real),
-    ("its_not_x_its_y",      3, its_not_x_its_y),
-    ("not_x_but_y",          2, not_x_but_y),
-    ("comma_not",            1, comma_not),
+    ("the_x_is_real",          3, the_x_is_real),
+    ("its_not_x_its_y",        3, its_not_x_its_y),
+    ("not_x_but_y",            2, not_x_but_y),
+    ("comma_not",              1, comma_not),
 
     # Words to watch
-    ("significance_words",   2, significance_words),
-    ("superficial_words",    2, superficial_words),
-    ("copulative_avoidance", 2, copulative_avoidance),
+    ("significance_words",     2, significance_words),
+    ("superficial_words",      2, superficial_words),
+    ("copulative_avoidance",   2, copulative_avoidance),
 
     # ChatGPT style long messages
-    ("chatgpt_sections",     3, chatgpt_sections),
-    ("chatgpt_length",       2, chatgpt_length),
+    ("chatgpt_sections",       3, chatgpt_sections),
+    ("chatgpt_length",         2, chatgpt_length),
 
     # Contraction avoidance
-    ("contraction_avoidance", 2, contraction_avoidance),
+    ("contraction_avoidance",  2, contraction_avoidance),
 ]
 
 

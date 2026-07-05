@@ -1,6 +1,10 @@
 """Evaluate heuristics on N samples from each dataset source."""
 import random
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "data"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "model"))
 
 import preprocess as pp
 from heuristics import score

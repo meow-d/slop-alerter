@@ -21,16 +21,19 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
 
 ## folder structure
 - ml/ - uv python project
-  - dataset/ - downloaded datasets (gitignored)
-  - data.jsonl - standardized dataset (gitignored)
-  - download.py - kaggle/huggingface dataset downloader
-  - generate.py - generate synthetic data, untested and unused
-  - preprocess.py - standardize all datasets into data.jsonl with {text, label}
-  - train.py - transformer version
-  - train_fasttext.py - fasttext version
-  - heuristics.py - rule-based version
-  - eval_heuristics.py - evaluate heuristics on N samples from each dataset source
-  - review.py - review model predictions
+  - data/
+    - dataset/ - downloaded datasets (gitignored)
+    - data.jsonl - standardized dataset (gitignored)
+    - download.py - kaggle/huggingface dataset downloader
+    - generate.py - generate synthetic data, untested and unused
+    - preprocess.py - standardize all datasets into data.jsonl with {text, label}
+  - model/
+    - train.py - transformer version
+    - train_fasttext.py - fasttext version
+    - heuristics.py - rule-based version
+  - eval/
+    - eval_heuristics.py - evaluate heuristics on N samples from each dataset source
+    - review.py - review model predictions
 
 - extension/ - pnpm js project
   - src/ - source files

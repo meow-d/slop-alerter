@@ -9,8 +9,12 @@ Output: dataset/synthetic/synthetic.jsonl with {text, label: "ai"}
 import json
 import os
 import random
+from pathlib import Path
 
 from openai import OpenAI
+
+DATA_DIR = Path(__file__).parent / "dataset"
+OUT = Path(__file__).parent / "data.jsonl"
 
 client = OpenAI()
 MODEL = "free"
@@ -60,15 +64,15 @@ def load_human_samples(path: str, n: int) -> list[str]:
 
 
 if __name__ == "__main__":
-    out_dir = "dataset/synthetic"
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "synthetic.jsonl")
+    out_dir = DATA_DIR / "synthetic"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / "synthetic.jsonl"
 
     N = 3000
 
     print(f"Generating {N} synthetic samples from existing posts...")
 
-    samples = load_human_samples("data.jsonl", N)
+    samples = load_human_samples(str(OUT), N)
 
     with open(out_path, "w") as f:
         for i, original in enumerate(samples):

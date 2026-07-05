@@ -1,6 +1,7 @@
 """Fine-tune MiniLM for AI text detection and export to ONNX."""
 import json
 import random
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -12,6 +13,9 @@ from transformers import (
     TrainingArguments,
 )
 from torch.utils.data import Dataset
+
+DATA_JSONL = Path(__file__).parent.parent / "data" / "data.jsonl"
+MODEL_DIR = Path(__file__).parent
 
 MODEL_NAME = "nreimers/MiniLM-L6-H384-uncased"
 MAX_LEN = 256
@@ -49,7 +53,7 @@ class TextDataset(Dataset):
 
 def load_data():
     records = []
-    with open("data.jsonl") as f:
+    with open(DATA_JSONL) as f:
         for line in f:
             records.append(json.loads(line))
     random.shuffle(records)
@@ -57,7 +61,9 @@ def load_data():
     return records[:split], records[split:]
 
 
-def export_onnx(model, tokenizer, out_dir="model_onnx"):
+def export_onnx(model, tokenizer, out_dir=None):
+    import os
+    out_dir = out_dir or MODEL_DIR / "model_onnx"
     import os
     os.makedirs(out_dir, exist_ok=True)
     model.eval()
@@ -101,7 +107,7 @@ if __name__ == "__main__":
     valid_ds = TextDataset(valid_records, tokenizer, MAX_LEN)
 
     args = TrainingArguments(
-        output_dir="checkpoints",
+        output_dir=str(MODEL_DIR / "checkpoints"),
         num_train_epochs=EPOCHS,
         per_device_train_batch_size=BATCH_SIZE,
         per_device_eval_batch_size=BATCH_SIZE,
@@ -147,6 +153,6 @@ if __name__ == "__main__":
     print("Exporting ONNX...")
     export_onnx(model, tokenizer)
 
-    model.save_pretrained("model_minilm")
-    tokenizer.save_pretrained("model_minilm")
+    model.save_pretrained(str(MODEL_DIR / "model_minilm"))
+    tokenizer.save_pretrained(str(MODEL_DIR / "model_minilm"))
     print("Done. Saved to model_minilm/ and model_onnx/")

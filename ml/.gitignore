@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
-dataset/
-data.jsonl
+data/dataset/
+data/data.jsonl
 *.ft
 model.bin
+model.ftz

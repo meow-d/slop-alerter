@@ -9,6 +9,8 @@ from pathlib import Path
 
 from huggingface_hub import hf_hub_download, snapshot_download
 
+DATA_DIR = Path(__file__).parent / "dataset"
+
 # HuggingFace (full repo)
 HF_SNAPSHOTS = {
     "claude_fable": "armand0e/claude-fable-5-claude-code",
@@ -45,7 +47,7 @@ KAGGLE_DATASETS = [
 
 def download_hf():
     for name, repo_id in HF_SNAPSHOTS.items():
-        dest = Path(f"dataset/{name}")
+        dest = DATA_DIR / name
         if dest.exists() and any(dest.iterdir()):
             print(f"  skip {name} (already downloaded)")
             continue
@@ -54,13 +56,13 @@ def download_hf():
         print(f"  done: dataset/{name}")
 
     for name, repo_id, pattern in HF_SNAPSHOTS_FILTERED:
-        dest = Path(f"dataset/{name}")
+        dest = DATA_DIR / name
         print(f"Downloading {name} ({repo_id}, pattern={pattern})...")
         snapshot_download(repo_id, repo_type="dataset", local_dir=str(dest), allow_patterns=[pattern])
         print(f"  done: dataset/{name}")
 
     for name, repo_id, filepath in HF_FILES:
-        dest = Path(f"dataset/{name}")
+        dest = DATA_DIR / name
         if dest.exists() and any(dest.iterdir()):
             print(f"  skip {name} (already downloaded)")
             continue
@@ -71,7 +73,7 @@ def download_hf():
 
 def download_kaggle():
     for name, slug in KAGGLE_DATASETS:
-        dest = Path(f"dataset/{name}")
+        dest = DATA_DIR / name
         if dest.exists() and any(dest.iterdir()):
             print(f"  skip {name} (already downloaded)")
             continue
@@ -86,7 +88,7 @@ def download_kaggle():
 
 def download_wget():
     for name, url in WGET_DOWNLOADS:
-        dest = Path(f"dataset/{name}")
+        dest = DATA_DIR / name
         dest.mkdir(parents=True, exist_ok=True)
         filename = url.split("/")[-1]
         filepath = dest / filename
