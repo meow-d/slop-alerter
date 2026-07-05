@@ -9,4 +9,5 @@ dependencies = [
     "pyarrow>=14.0",
     "openai>=1.0",
     "kaggle>=2.2.3",
+    "transformers[torch]>=5.13.0",
 ]

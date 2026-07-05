@@ -7,3 +7,4 @@ ml/data.jsonl
 extension/node_modules/
 extension/dist/
 node_modules/
+.env

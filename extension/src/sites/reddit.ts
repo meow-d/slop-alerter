@@ -24,7 +24,7 @@ export function getBlocks(): Block[] {
       const body = el.querySelector('[id$="-comment-rtjson-content"]');
       return { text: body ? toMarkdown(body) : "", elements: [el] };
     })
-    .filter((b) => b.text.length >= 50);
+    .filter((b) => b.text.length >= 80);
 
   return [...posts, ...comments];
 }

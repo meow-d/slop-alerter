@@ -13,9 +13,9 @@ import random
 from openai import OpenAI
 
 client = OpenAI()
-MODEL = "gpt-4o-mini"
+MODEL = "free"
 
-CONSTRAINTS = "Keep it under 300 words. Output only the post text, no preamble."
+CONSTRAINTS = "Output only the post text, no preamble."
 
 INSTRUCTIONS = [
     "Rewrite this {platform} post.",
