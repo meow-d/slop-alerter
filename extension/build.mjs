@@ -1,9 +1,10 @@
-import { copyFileSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "fs";
+import { copyFileSync, cpSync, mkdirSync, existsSync, rmSync, readFileSync, writeFileSync } from "fs";
 import { build } from "esbuild";
 
 const SRC = "src";
 const DIST = "dist";
 const ORT = "node_modules/onnxruntime-web/dist";
+const FT = "node_modules/fasttext.wasm.js/dist";
 const DEV = process.argv.includes("--dev");
 
 rmSync(DIST, { recursive: true, force: true });
@@ -52,6 +53,20 @@ for (const f of [
   "ort-wasm-simd-threaded.asyncify.mjs",
 ]) {
   copyFileSync(`${ORT}/${f}`, `${DIST}/ort/${f}`);
+}
+
+cpSync(`${FT}`, `${DIST}/fasttext`, { recursive: true });
+
+const ftzPath = "../ml/model.ftz";
+const binPath = "../ml/model.bin";
+if (existsSync(ftzPath)) {
+  copyFileSync(ftzPath, `${DIST}/model.bin`);
+  console.log("✓ model.ftz copied (quantized)");
+} else if (existsSync(binPath)) {
+  copyFileSync(binPath, `${DIST}/model.bin`);
+  console.warn("⚠ using unquantized model.bin — run train.py to generate model.ftz");
+} else {
+  console.warn("⚠ no fasttext model found — run `uv run python train.py` in ml/ first");
 }
 
 console.log(`✓ build complete → dist/ (${DEV ? "dev" : "prod"})`);
