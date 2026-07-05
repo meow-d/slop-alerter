@@ -7,52 +7,10 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-TWITTER_LIMIT = 50000
-
 
 def _find_csv(directory: str) -> list[Path]:
     """Find all CSV files in a directory, sorted by name."""
     return sorted(Path(directory).glob("*.csv"))
-
-
-def _find_jsonl(directory: str) -> list[Path]:
-    """Find all JSONL files in a directory, sorted by name."""
-    return sorted(Path(directory).glob("*.jsonl"))
-
-
-def extract_llmtrace():
-    """Yield {text, label} from LLMTrace (English, human/ai only)."""
-    for split in ("train", "valid", "test"):
-        path = Path(f"dataset/llmtrace/{split}.jsonl")
-        if not path.exists():
-            continue
-        with open(path) as f:
-            for line in f:
-                row = json.loads(line)
-                if row.get("lang") != "eng":
-                    continue
-                label = row.get("label")
-                if label not in ("human", "ai"):
-                    continue
-                text = row.get("text", "").strip()
-                if text:
-                    yield {"text": text, "label": label}
-
-
-def extract_mage():
-    """Yield {text, label} from MAGE CSVs (0=machine/ai, 1=human)."""
-    for split in ("train", "valid", "test"):
-        path = Path(f"dataset/mage/{split}.csv")
-        if not path.exists():
-            continue
-        with open(path, encoding="utf-8-sig") as f:
-            for row in csv.reader(f):
-                if len(row) < 2:
-                    continue
-                text = row[0].strip()
-                label = "human" if row[1] == "1" else "ai"
-                if text:
-                    yield {"text": text, "label": label}
 
 
 def extract_claude_fable():
@@ -71,57 +29,6 @@ def extract_claude_fable():
                         text = block.get("text", "").strip()
                         if text:
                             yield {"text": text, "label": "ai"}
-
-
-def extract_claude_opus():
-    """Yield {text, label: 'ai'} from claude-opus reasoning dataset.
-
-    OpenAI chat format JSONL: {category, messages, model}
-    Use *_no_reasoning.jsonl files (reasoning already stripped).
-    Extract assistant messages only.
-    """
-    for path in sorted(Path("dataset/claude_opus").glob("*_no_reasoning.jsonl")):
-        with open(path) as f:
-            for line in f:
-                row = json.loads(line)
-                messages = row.get("messages", [])
-                for msg in messages:
-                    if msg.get("role") != "assistant":
-                        continue
-                    text = msg.get("content", "").strip()
-                    if text:
-                        yield {"text": text, "label": "ai"}
-
-
-def extract_chatgpt_scraped():
-    """Yield {text, label: 'ai'} from scraped ChatGPT conversations.
-
-    JSON files with conversation: list. Even-indexed = user, odd = assistant.
-    Some messages are lists (ShareGPT format), some are strings.
-    We only want assistant responses (odd indices).
-    """
-    for path in sorted(Path("dataset/chatgpt_scraped").glob("*.json")):
-        with open(path) as f:
-            try:
-                data = json.load(f)
-            except json.JSONDecodeError:
-                continue
-        if not isinstance(data, list):
-            data = [data]
-        for conv in data:
-            messages = conv.get("conversation", [])
-            for i, msg in enumerate(messages):
-                if i % 2 == 0:
-                    continue  # user messages
-                # Handle both string and list message formats
-                if isinstance(msg, str):
-                    text = msg.strip()
-                elif isinstance(msg, list):
-                    text = " ".join(str(m).strip() for m in msg if m).strip()
-                else:
-                    continue
-                if text:
-                    yield {"text": text, "label": "ai"}
 
 
 def extract_linkedin_posts():
@@ -144,74 +51,6 @@ def extract_linkedin_posts():
         text = str(text).strip() if text else ""
         if text:
             yield {"text": text, "label": "ai"}
-
-
-def extract_synthetic_subreddit():
-    """Yield {text, label: 'ai'} from synthetic subreddit comments (Kaggle)."""
-    for path in _find_csv("dataset/synthetic_subreddit"):
-        with open(path, encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                text = (row.get("body") or row.get("text") or row.get("comment") or "").strip()
-                if text:
-                    yield {"text": text, "label": "ai"}
-
-
-def extract_hate_speech():
-    """Yield {text, label: 'ai'} from hate speech detection dataset (Kaggle).
-
-    All 1,829 rows are synthetic AI-generated social media posts (Twitter/Reddit)
-    with hate speech labels (hateful/offensive/neutral). The text is clearly
-    machine-generated (nonsensical sentences with template phrases).
-    All rows are labeled 'ai' for our purposes.
-    """
-    for path in _find_csv("dataset/hate_speech"):
-        with open(path, encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                text = (row.get("text") or "").strip()
-                if text:
-                    yield {"text": text, "label": "ai"}
-
-
-def extract_synthetic_tweets():
-    """Yield {text, label: 'ai'} from synthetic tweets dataset (Kaggle).
-
-    Nested dirs: synthetic_tweet_datasets/{topic}/{GPT2,GPT3,GPTJ}/*.csv
-    CSV columns: ['', 'Text', 'Synthetic'] where Synthetic=1 means AI.
-    Skip scrapped_tweets (only tweet IDs).
-    """
-    base = Path("dataset/synthetic_tweets/synthetic_tweet_datasets")
-    if not base.exists():
-        return
-    for path in sorted(base.glob("*/GPT*/*.csv")):
-        with open(path, encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                text = (row.get("Text") or "").strip()
-                if text:
-                    yield {"text": text, "label": "ai"}
-
-
-def extract_gen_ai_misinfo():
-    """Yield {text, label} from gen AI misinformation detection dataset (Kaggle).
-
-    Has platform labels. Need to inspect format after download.
-    """
-    for path in _find_csv("dataset/gen_ai_misinfo"):
-        with open(path, encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                text = (row.get("text") or row.get("content") or row.get("article") or "").strip()
-                if not text:
-                    continue
-                # Check for label column
-                label_raw = row.get("label") or row.get("is_ai") or row.get("generated") or ""
-                if label_raw.lower() in ("1", "ai", "true", "generated", "machine"):
-                    yield {"text": text, "label": "ai"}
-                elif label_raw.lower() in ("0", "human", "false", "real", "authentic"):
-                    yield {"text": text, "label": "human"}
-                # If no recognizable label, skip
 
 
 def extract_sentiment140():
@@ -287,20 +126,6 @@ def extract_synthetic():
                 yield {"text": text, "label": "ai"}
 
 
-def extract_twitter():
-    """Yield {text, label: 'human'} from a Twitter parquet shard."""
-    path = Path("dataset/twitter/data/train-00000-of-00041-3f49db2da17edd5a.parquet")
-    if not path.exists():
-        return
-    table = pq.read_table(path, columns=["tweet"])
-    for i, text in enumerate(table.column("tweet").to_pylist()):
-        if i >= TWITTER_LIMIT:
-            break
-        text = text.strip() if text else ""
-        if text:
-            yield {"text": text, "label": "human"}
-
-
 def extract_aigtbench():
     """Yield {text, label} from AIGTBench parquet shards.
 
@@ -346,11 +171,12 @@ def extract_unmasking():
 
 
 def extract_raid():
-    """Yield {text, label} from RAID train_none.csv.
+    """Yield {text, label} from RAID train_none.csv (reddit domain only).
 
     CSV columns: id, adv_source_id, source_id, model, decoding, repetition_penalty,
     attack, domain, title, prompt, generation.
     model='human' for human text, otherwise AI. Text is in 'generation' column.
+    Only reddit domain rows are included per dataset selection criteria.
     """
     path = Path("dataset/raid/train_none.csv")
     if not path.exists():
@@ -358,6 +184,8 @@ def extract_raid():
     with open(path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
+            if row.get("domain") != "reddit":
+                continue
             text = (row.get("generation") or "").strip()
             if not text:
                 continue
@@ -366,6 +194,43 @@ def extract_raid():
                 yield {"text": text, "label": "human"}
             else:
                 yield {"text": text, "label": "ai"}
+
+
+def extract_lmsys():
+    """Yield {text, label: 'ai'} from LMSYS-Chat-GPT-5-Chat-Response parquet files.
+
+    Columns: id, content (list of {content, role}), teacher_response, category, ...
+    teacher_response is the GPT-5 response — that's the AI text we want.
+    """
+    base = Path("dataset/lmsys/data")
+    if not base.exists():
+        return
+    for path in sorted(base.glob("train-*.parquet")):
+        table = pq.read_table(path, columns=["teacher_response"])
+        for text in table.column("teacher_response").to_pylist():
+            text = str(text).strip() if text else ""
+            if text:
+                yield {"text": text, "label": "ai"}
+
+
+def extract_moltbook():
+    """Yield {text, label: 'ai'} from Moltbook Observatory Archive.
+
+    Moltbook is a social network for AI agents only — all content is AI-generated.
+    Date-partitioned parquet files under data/posts/ and data/comments/.
+    Posts: use title + content. Comments: use content.
+    """
+    base = Path("dataset/moltbook/data")
+    for table in ("posts", "comments"):
+        directory = base / table
+        if not directory.exists():
+            continue
+        for path in sorted(directory.glob("*.parquet")):
+            table_obj = pq.read_table(path, columns=["content"])
+            for text in table_obj.column("content").to_pylist():
+                text = str(text).strip() if text else ""
+                if text and text != "Deleted comment":
+                    yield {"text": text, "label": "ai"}
 
 
 def dedup(records):
@@ -380,23 +245,18 @@ def dedup(records):
 
 
 SOURCES = [
-    ("llmtrace", extract_llmtrace),
-    ("mage", extract_mage),
     ("claude_fable", extract_claude_fable),
-    ("claude_opus", extract_claude_opus),
-    ("chatgpt_scraped", extract_chatgpt_scraped),
     ("linkedin_posts", extract_linkedin_posts),
-    ("synthetic_subreddit", extract_synthetic_subreddit),
-    ("hate_speech", extract_hate_speech),
     ("sentiment140", extract_sentiment140),
     ("reddit_ds_posts", extract_reddit_ds_posts),
     ("reddit_1m_comments", extract_reddit_1m_comments),
     ("linkedin_influencers", extract_linkedin_influencers),
     ("synthetic", extract_synthetic),
-    ("twitter", extract_twitter),
     ("aigtbench", extract_aigtbench),
     ("unmasking", extract_unmasking),
     ("raid", extract_raid),
+    ("lmsys", extract_lmsys),
+    ("moltbook", extract_moltbook),
 ]
 
 

@@ -11,21 +11,22 @@ from huggingface_hub import hf_hub_download, snapshot_download
 
 # HuggingFace (full repo)
 HF_SNAPSHOTS = {
-    "llmtrace": "iitolstykh/LLMTrace_classification",
     "claude_fable": "armand0e/claude-fable-5-claude-code",
-    "claude_opus": "angrygiraffe/claude-opus-4.6-4.7-reasoning-8.7k",
-    "chatgpt_scraped": "ar852/scraped-chatgpt-conversations",
     "aigtbench": "tarryzhang/AIGTBench",
     "unmasking": "redasers/Unmasking-the-Imposters",
+    "lmsys": "ytz20/LMSYS-Chat-GPT-5-Chat-Response",
 }
+
+# HuggingFace snapshots with allow_patterns (download only specific files)
+HF_SNAPSHOTS_FILTERED = [
+    ("moltbook", "SimulaMet/moltbook-observatory-archive", "data/posts/*.parquet"),
+    ("moltbook", "SimulaMet/moltbook-observatory-archive", "data/comments/*.parquet"),
+]
 
 # HuggingFace single-file downloads (parquet shards)
 HF_FILES = [
     ("linkedin_posts", "ShayanShamsi/prompt_to_linkedin_post", "data/train-00000-of-00001.parquet"),
 ]
-
-# download as snapshot
-HF_SNAPSHOTS["mage"] = "yaful/MAGE"
 
 # wget downloads
 WGET_DOWNLOADS = [
@@ -35,10 +36,6 @@ WGET_DOWNLOADS = [
 # Kaggle datasets
 # format: (local_name, kaggle_slug)
 KAGGLE_DATASETS = [
-    ("synthetic_subreddit", "kishanvavdara/synthetic-subreddit-comments"),
-    ("hate_speech", "ziya07/hate-speech-detection-dataset-for-social-media"),
-    ("synthetic_tweets", "rjschwarz/synthetic-tweets-dataset"),
-    ("gen_ai_misinfo", "atharvasoundankar/gen-ai-misinformation-detection-datase-20242025"),
     ("sentiment140", "kazanova/sentiment140"),
     ("reddit_ds_posts", "maksymshkliarevskyi/reddit-data-science-posts"),
     ("reddit_1m_comments", "smagnan/1-million-reddit-comments-from-40-subreddits"),
@@ -54,6 +51,12 @@ def download_hf():
             continue
         print(f"Downloading {name} ({repo_id})...")
         snapshot_download(repo_id, repo_type="dataset", local_dir=str(dest))
+        print(f"  done: dataset/{name}")
+
+    for name, repo_id, pattern in HF_SNAPSHOTS_FILTERED:
+        dest = Path(f"dataset/{name}")
+        print(f"Downloading {name} ({repo_id}, pattern={pattern})...")
+        snapshot_download(repo_id, repo_type="dataset", local_dir=str(dest), allow_patterns=[pattern])
         print(f"  done: dataset/{name}")
 
     for name, repo_id, filepath in HF_FILES:

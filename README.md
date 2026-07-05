@@ -147,22 +147,24 @@ needs to be lightweight
   - year: 2026
   - rows: 4796696 (3.1M posts + 1.7M comments)
   - trust: A
-  - note: AI-agent-only social network. perfect distribution match for social media slop detection
+  - note: holy shit it's perfect i'm stupid for not using this earlier
   - status: selected
 
 - armand0e/claude-fable-5-claude-code
   - year: 2026
+  - rows: ??
   - genre: chatbot
   - trust: A
-  - note: need to preprocess to remove all tool calls and reasoning, only leaving user facing ai output. might be unsuitable for task, but it's likely the only claude slop we can use.
+  - note: need to preprocess to remove all tool calls and reasoning, only leaving user facing ai output
   - status: selected
 
 - angrygiraffe/claude-opus-4.6-4.7-reasoning-8.7k
   - year: 2026
+  - rows: ??
   - genre: chatbot
   - trust: A
   - note: preprocessing needed
-  - status: selected
+  - status: not selected
 
 - ar852/scraped-chatgpt-conversations
   - year: 2023
@@ -170,7 +172,7 @@ needs to be lightweight
   - genre: chatbot
   - trust: A
   - note: preprocessing needed
-  - status: selected
+  - status: not selected
 
 - ytz20/LMSYS-Chat-GPT-5-Chat-Response
   - year: 2025
@@ -183,8 +185,8 @@ needs to be lightweight
   - year: 2024
   - rows: 119101
   - trust: A
-  - note: preprocessing needed
-  - status: selected
+  - note: preprocessing needed. has gpt4_response and mixtral response.
+  - status: not selected
 
 - https://www.kaggle.com/datasets/kishanvavdara/synthetic-subreddit-comments
   - year: 2025
