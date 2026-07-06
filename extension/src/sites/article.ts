@@ -12,6 +12,17 @@ function textDensity(el: Element): number {
   return 1 - linked / total;
 }
 
+// drop nested containers that are mostly links (nav, recirculation grids, etc.)
+// before converting to markdown, so they don't dilute the real content
+function stripLowDensitySubtrees(el: Element): Element {
+  const clone = el.cloneNode(true) as Element;
+  for (const c of Array.from(clone.querySelectorAll("div, section, ul, nav, aside, footer"))) {
+    if (!clone.contains(c)) continue; // already removed along with an ancestor
+    if (c.querySelectorAll("a").length >= 2 && textDensity(c) < MIN_TEXT_RATIO) c.remove();
+  }
+  return clone;
+}
+
 export function matches(): boolean {
   return true; // fallback
 }
@@ -22,10 +33,10 @@ export function getBlocks(): Block[] {
   if (articles.length) {
     return articles
       .filter((el) => (el.textContent?.length ?? 0) >= MIN_CHARS && textDensity(el) >= MIN_TEXT_RATIO)
-      .map((el) => ({ text: toMarkdown(el), elements: [el] }));
+      .map((el) => ({ text: toMarkdown(stripLowDensitySubtrees(el)), elements: [el] }));
   }
 
   const main = document.querySelector("main") ?? document.body;
-  const text = toMarkdown(main);
+  const text = toMarkdown(stripLowDensitySubtrees(main));
   return text.length >= MIN_CHARS ? [{ text, elements: [main] }] : [];
 }
