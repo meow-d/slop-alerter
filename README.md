@@ -14,13 +14,13 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
   - [x] try rule-based approach
   - [x] try transformers/bert-based approach
   - [x] rerun fasttext training
+  - [ ] improve results on ai generated blog posts
 - [x] extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
   - [x] select to analyze
   - [x] auto analyze text
   - [ ] linkedin integration
-  - [ ] poor performance on articles
   - [x] skip non english text
 
 ## folder structure
