@@ -1,10 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Slop Classifier",
-  "version": "0.1.0",
-  "description": "Detect AI-generated text using fasttext or a local transformer model",
-  "permissions": ["contextMenus", "activeTab", "offscreen"],
-  "host_permissions": ["https://huggingface.co/*", "https://*.hf.co/*"],
+  "name": "AI Slop Alerter",
+  "version": "0.1.1",
+  "description": "Fast and lightweight AI slop detection that runs while you browse the internet",
+  "permissions": ["contextMenus", "activeTab"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{7f11c087-870c-4926-8488-ff51bb75c78c}",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module",
@@ -19,7 +26,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["ort/**", "fasttext/**", "model.bin"],
+      "resources": ["fasttext/**", "model.bin"],
       "matches": ["<all_urls>"]
     }
   ],

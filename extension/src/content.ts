@@ -37,11 +37,21 @@ function predict(text: string): Promise<Prediction> {
 function showFloatingDiv(x: number, y: number, label: string, confidence: number) {
   const div = document.createElement("div");
   div.className = "slop-popup";
-  div.innerHTML = `
-    <span class="slop-label slop-${label}">${label === "ai" ? "AI?" : "Human"}</span>
-    <span class="slop-confidence">${(confidence * 100).toFixed(1)}%</span>
-    <button class="slop-close" aria-label="Close">&times;</button>
-  `;
+
+  const labelSpan = document.createElement("span");
+  labelSpan.className = `slop-label slop-${label}`;
+  labelSpan.textContent = label === "ai" ? "AI?" : "Human";
+
+  const confidenceSpan = document.createElement("span");
+  confidenceSpan.className = "slop-confidence";
+  confidenceSpan.textContent = `${(confidence * 100).toFixed(1)}%`;
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "slop-close";
+  closeButton.setAttribute("aria-label", "Close");
+  closeButton.textContent = "×";
+
+  div.append(labelSpan, confidenceSpan, closeButton);
   div.style.left = `${x}px`;
   div.style.top = `${y}px`;
   document.body.appendChild(div);

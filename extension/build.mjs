@@ -3,14 +3,13 @@ import { build } from "esbuild";
 
 const SRC = "src";
 const DIST = "dist";
-const ORT = "node_modules/onnxruntime-web/dist";
 const FT = "node_modules/fasttext.wasm.js/dist";
 const DEV = process.argv.includes("--dev");
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
 
-for (const f of ["manifest.json", "content.css", "offscreen.html", "welcome.html"]) {
+for (const f of ["manifest.json", "content.css", "welcome.html"]) {
   let content = readFileSync(`${SRC}/${f}`, "utf8");
   content = content.replaceAll("__DEV__", DEV ? "true" : "false");
   writeFileSync(`${DIST}/${f}`, content);
@@ -34,26 +33,6 @@ await build({
   entryPoints: [`${SRC}/content.ts`],
   outfile: `${DIST}/content.js`,
 });
-
-await build({
-  ...esbuildOpts,
-  entryPoints: [`${SRC}/offscreen.ts`],
-  outfile: `${DIST}/offscreen.js`,
-  external: ["*.wasm", "fs/promises", "url", "http"],
-});
-
-// jsep/jspi builds are for webgpu; not needed since DEVICE is hardcoded to "wasm".
-// both the threaded and asyncify builds are needed: onnxruntime-web picks the threaded
-// build only when the page is cross-origin isolated, falling back to asyncify otherwise.
-mkdirSync(`${DIST}/ort`, { recursive: true });
-for (const f of [
-  "ort-wasm-simd-threaded.wasm",
-  "ort-wasm-simd-threaded.mjs",
-  "ort-wasm-simd-threaded.asyncify.wasm",
-  "ort-wasm-simd-threaded.asyncify.mjs",
-]) {
-  copyFileSync(`${ORT}/${f}`, `${DIST}/ort/${f}`);
-}
 
 cpSync(`${FT}`, `${DIST}/fasttext`, { recursive: true });
 

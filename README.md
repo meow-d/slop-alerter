@@ -1,10 +1,10 @@
-# the slop alerter
-browser extension that detects and flags ai slop, using a very bare-bones markdown conversion and a custom made fasttext model
+# AI Slop Alerter
+Browser extension that detects and flags AI slop, using a very bare-bones markdown conversion and a custom made fasttext model
 
 how to use:
-- on supported sites, it automatically runs "Analyze all text on page"
-- right click > "Analyze all text on page"
-- highlight sections you want > right click > "Analyze for AI slop"
+- on supported sites: it automatically runs "Analyze all text on page"
+- or manually: right click > "Analyze all text on page"
+- manually on specific sections: highlight sections you want > right click > "Analyze for AI slop"
 
 supported sites:
 - reddit
@@ -12,9 +12,9 @@ supported sites:
 - bsky
 - linkedin (broken?)
 - github (tons of false positives for now)
-- generic article (fallback for everyting that isn't supported)
+- generic article (fallback for everyting that isn't supported, if you decide to manually run Analyze all)
 
-primarily motivated by non stop exposure to claude slop on ai reddit, normie twitter and ughhh 99% of linkedin. every single sentence just sounds like "it's not just a slop layer structure, it's a slop alerter — the core tension is that it's genuinely interesting: capture on-mobile signal -> brake + dragon layer" or something.
+primarily motivated by non stop exposure to claude slop on ai reddit, normie twitter and 99% of linkedin. every single sentence just sounds like "it's not just a slop layer structure, it's a slop alerter — the core tension is that it's genuinely interesting: capture on-mobile signal -> brake + dragon layer" or something.
 
 disclaimer: in my opinion, "AI content detection" itself is a theoretically impossible task. as such, the intent of the model is not accurate AI detection, but to imitate your human ai slop senses. so trust your own judgement over the model.
 
@@ -31,6 +31,13 @@ i didn't know i have to pay $5 to publish an extension. i *might* do that when i
 - enable developer mode
 - press load unpacked
 - open the folder
+
+## build
+```
+cd extension
+pnpm install
+pnpm run build
+```
 
 ## todo
 - [x] ml
@@ -51,6 +58,8 @@ i didn't know i have to pay $5 to publish an extension. i *might* do that when i
   - [x] auto analyze text
   - [x] skip non english text
   - [x] more integrations
+  - [ ] old reddit support.........
+  - [ ] youtube comments
 
 ## folder structure
 - ml/ - uv python project
@@ -324,3 +333,6 @@ Not lazy about:
 - security
 - accessibility
 - anything explicitly requested
+
+## license
+MIT
