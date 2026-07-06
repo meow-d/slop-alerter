@@ -1,7 +1,36 @@
-# slop classifier
-lightweight ai content detection as classification task in browser extension
+# the slop alerter
+browser extension that detects and flags ai slop, using a very bare-bones markdown conversion and a custom made fasttext model
 
-primarily motivated by non stop exposure to claude slop on ai reddit, normie twitter and ughhh 99% of linkedin. every single sentence just sounds like "it's not just a slop layer structure, the core tension is that it's genuinely interesting: capture on-mobile signal -> brake + dragon layer" or something.
+how to use:
+- on supported sites, it automatically runs "Analyze all text on page"
+- right click > "Analyze all text on page"
+- highlight sections you want > right click > "Analyze for AI slop"
+
+supported sites:
+- reddit
+- twitter
+- bsky
+- linkedin (broken?)
+- github (tons of false positives for now)
+- generic article (fallback for everyting that isn't supported)
+
+primarily motivated by non stop exposure to claude slop on ai reddit, normie twitter and ughhh 99% of linkedin. every single sentence just sounds like "it's not just a slop layer structure, it's a slop alerter — the core tension is that it's genuinely interesting: capture on-mobile signal -> brake + dragon layer" or something.
+
+disclaimer: in my opinion, "AI content detection" itself is a theoretically impossible task. as such, the intent of the model is not accurate AI detection, but to imitate your human ai slop senses. so trust your own judgement over the model.
+
+## installation
+### firefox
+ughhhh i'll publish it later
+
+### chrome (manual)
+i didn't know i have to pay $5 to publish an extension. i *might* do that when i have the money but i don't feel like doing that right now.
+
+- download the extension
+- unzip somewhere
+- go to `chrome://extensions/`
+- enable developer mode
+- press load unpacked
+- open the folder
 
 ## todo
 - [x] ml
@@ -14,14 +43,14 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
   - [x] try rule-based approach
   - [x] try transformers/bert-based approach
   - [x] rerun fasttext training
-  - [ ] improve results on ai generated blog posts
+  - [ ] idk how to handle github
 - [x] extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
   - [x] select to analyze
   - [x] auto analyze text
-  - [ ] linkedin integration
   - [x] skip non english text
+  - [x] more integrations
 
 ## folder structure
 - ml/ - uv python project
@@ -53,24 +82,20 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
   - dist/
   - build.mjs
 
-## extension
-- select > rightclick makes a popup that analyzes
-- text to analyze
-  - social media posts css class + messages + auto blog detection
-    - chosen
-  - all text longer than x characters
-  - all text
-- visualization
-  - yellow highlight
+## detection options
+- rule-based
+  - turned out to be very effective on agentic traces, but terrible on the moltbook
+- fasttext
+  - current method
+  - if you're not careful you can get a gigantic model that's like 700mb quantized, that turns into 2gb+ in memory, which is wasm's limit, so you can't even load it. adding minCount=20 fixes this though
+- scikit-learn, onnx conversion
+  - more flexible than fasttext
+  - not implementing this tho
+- transformer/bert based
+  - the code is there, unused
+  - too slow
 
-## model options
-needs to be lightweight
-
-- fasttext + fasttext wasm
-  - SELECTED
-- manual transformer
-
-## dataset
+## dataset options
 - trust
   - A - guarenteed to be fully ai/human due to nature of data (uploader claims it's synthetic or data older than chatgpt boom)
   - B - academic research
