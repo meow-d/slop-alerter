@@ -96,7 +96,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   });
   initBackend();
 
-  if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+  if (reason === "install" && !DEBUG) chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {

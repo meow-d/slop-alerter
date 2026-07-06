@@ -38,7 +38,9 @@
   cursor: pointer;
   font-size: 14px;
   color: #999;
-  height: 1em;
+  height: 100%;
+  overflow: visible;
+  line-height: 0;
 }
 
 .slop-close:hover {
