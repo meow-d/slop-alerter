@@ -34,7 +34,7 @@ function predict(text: string): Promise<Prediction> {
   });
 }
 
-function showFloatingDiv(x: number, y: number, label: string, confidence: number) {
+function showFloatingDiv(x: number, y: number, label: string, confidence: number, elements: Element[] = []) {
   const div = document.createElement("div");
   div.className = "slop-popup";
 
@@ -55,20 +55,23 @@ function showFloatingDiv(x: number, y: number, label: string, confidence: number
   div.style.left = `${x}px`;
   div.style.top = `${y}px`;
   document.body.appendChild(div);
-  const close = () => div.remove();
-  div.querySelector(".slop-close")!.addEventListener("click", close);
-  document.addEventListener("click", close, { once: true });
+  closeButton.addEventListener("click", () => {
+    div.remove();
+    for (const el of elements) el.classList.remove(HIGHLIGHT_CLASS);
+  });
 }
 
-function highlightSelection() {
+function highlightSelection(): Element | null {
   const sel = window.getSelection();
-  if (!sel?.rangeCount) return;
+  if (!sel?.rangeCount) return null;
   const range = sel.getRangeAt(0);
   const span = document.createElement("span");
   span.className = HIGHLIGHT_CLASS;
   try {
     range.surroundContents(span);
+    return span;
   } catch {
+    return null;
   }
 }
 
@@ -81,7 +84,7 @@ function showBlockResult(el: Element, label: string, confidence: number) {
   if (label !== "ai") return;
   el.classList.add(HIGHLIGHT_CLASS);
   const rect = el.getBoundingClientRect();
-  showFloatingDiv(rect.right + window.scrollX - 8, rect.top + window.scrollY, label, confidence);
+  showFloatingDiv(rect.right + window.scrollX - 8, rect.top + window.scrollY, label, confidence, [el]);
 }
 
 const analyzed = new WeakSet<Element>();
@@ -124,8 +127,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
     if (DEBUG) console.log("[slop] analyze", text.slice(0, 80));
     predict(text).then(({ label, confidence }) => {
       if (DEBUG) console.log("[slop] analyze result", label, confidence);
-      if (label === "ai") highlightSelection();
-      if (rect) showFloatingDiv(rect.left + window.scrollX, rect.bottom + window.scrollY, label, confidence);
+      const highlighted = label === "ai" ? highlightSelection() : null;
+      if (rect) {
+        showFloatingDiv(
+          rect.left + window.scrollX,
+          rect.bottom + window.scrollY,
+          label,
+          confidence,
+          highlighted ? [highlighted] : [],
+        );
+      }
     });
   } else if (msg.type === "analyze-all") {
     analyzeAll();
