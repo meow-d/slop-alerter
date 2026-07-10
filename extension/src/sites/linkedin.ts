@@ -4,7 +4,7 @@ const POST_SELECTOR = '[data-testid="expandable-text-box"]';
 const MIN_CHARS = 30;
 
 export function matches(): boolean {
-  return location.hostname === "linkedin.com";
+  return location.hostname === "www.linkedin.com";
 }
 
 export function getBlocks(): Block[] {
@@ -12,5 +12,4 @@ export function getBlocks(): Block[] {
     .map((el) => ({ text: toMarkdown(el), elements: [el] }))
     .filter((b) => b.text.length >= MIN_CHARS);
 }
-
 

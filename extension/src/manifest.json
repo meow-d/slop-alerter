@@ -3,7 +3,7 @@
   "name": "AI Slop Alerter",
   "version": "0.1.1",
   "description": "Fast and lightweight AI slop detection that runs while you browse the internet",
-  "permissions": ["contextMenus", "activeTab"],
+  "permissions": ["contextMenus", "activeTab", "scripting"],
   "browser_specific_settings": {
     "gecko": {
       "id": "{7f11c087-870c-4926-8488-ff51bb75c78c}",
@@ -19,7 +19,14 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": [
+        "*://*.reddit.com/*",
+        "*://twitter.com/*",
+        "*://x.com/*",
+        "*://bsky.app/*",
+        "*://github.com/*",
+        "*://*.linkedin.com/*"
+      ],
       "js": ["content.js"],
       "css": ["content.css"]
     }
@@ -31,6 +38,6 @@
     }
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co https://*.hfhub.io"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   }
 }

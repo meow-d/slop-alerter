@@ -2,10 +2,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 let onInstalledCb: () => void;
-let onClickedCb: (info: any, tab: any) => void;
+let onClickedCb: (info: any, tab: any) => Promise<void>;
 let onMessageCb: (msg: any, sender: any, sendResponse: any) => void;
 const mockCreate = vi.fn();
 const mockTabsSendMessage = vi.fn(() => Promise.resolve());
+const mockInsertCSS = vi.fn(() => Promise.resolve());
+const mockExecuteScript = vi.fn(() => Promise.resolve());
 
 const mockPredict = vi.fn(() => ({
   size: () => 2,
@@ -29,6 +31,7 @@ globalThis.chrome = {
     onClicked: { addListener: vi.fn((cb: any) => { onClickedCb = cb; }) },
   },
   tabs: { sendMessage: mockTabsSendMessage },
+  scripting: { insertCSS: mockInsertCSS, executeScript: mockExecuteScript },
 } as any;
 
 await import("../src/background.ts");
@@ -49,21 +52,23 @@ describe("background", () => {
     );
   });
 
-  it("sends analyze message on selection click", () => {
-    onClickedCb({ menuItemId: "analyze-slop", selectionText: "test text" }, { id: 1 });
+  it("sends analyze message on selection click", async () => {
+    await onClickedCb({ menuItemId: "analyze-slop", selectionText: "test text" }, { id: 1 });
     expect(mockTabsSendMessage).toHaveBeenCalledWith(1, { type: "analyze", text: "test text" });
   });
 
-  it("sends analyze-all message on page click", () => {
+  it("sends analyze-all message on page click", async () => {
     mockTabsSendMessage.mockClear();
-    onClickedCb({ menuItemId: "analyze-all" }, { id: 2 });
+    await onClickedCb({ menuItemId: "analyze-all" }, { id: 2 });
     expect(mockTabsSendMessage).toHaveBeenCalledWith(2, { type: "analyze-all" });
   });
 
-  it("swallows sendMessage errors gracefully", () => {
+  it("injects the content script when the ping finds no receiver", async () => {
     mockTabsSendMessage.mockRejectedValueOnce(new Error("receiving end does not exist"));
-    onClickedCb({ menuItemId: "analyze-all" }, { id: 99 });
-    expect(mockTabsSendMessage).toHaveBeenCalled();
+    await onClickedCb({ menuItemId: "analyze-all" }, { id: 99 });
+    expect(mockInsertCSS).toHaveBeenCalledWith({ target: { tabId: 99 }, files: ["content.css"] });
+    expect(mockExecuteScript).toHaveBeenCalledWith({ target: { tabId: 99 }, files: ["content.js"] });
+    expect(mockTabsSendMessage).toHaveBeenCalledWith(99, { type: "analyze-all" });
   });
 
   describe("after model ready", () => {

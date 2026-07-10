@@ -99,12 +99,26 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install" && !DEBUG) chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
 });
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+/** Content script is statically injected on supported sites; elsewhere (generic
+ *  fallback), inject it on demand via activeTab so we don't need a broad host
+ *  permission just for the manual "Analyze" context menu commands. */
+async function ensureContentScript(tabId: number) {
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: "ping" });
+  } catch {
+    await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+  }
+}
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (!tab?.id) return;
+  await ensureContentScript(tab.id);
   if (info.menuItemId === "analyze-slop") {
-    chrome.tabs.sendMessage(tab!.id!, { type: "analyze", text: info.selectionText })
+    chrome.tabs.sendMessage(tab.id, { type: "analyze", text: info.selectionText })
       .catch(() => { });
   } else if (info.menuItemId === "analyze-all") {
-    chrome.tabs.sendMessage(tab!.id!, { type: "analyze-all" })
+    chrome.tabs.sendMessage(tab.id, { type: "analyze-all" })
       .catch(() => { });
   }
 });

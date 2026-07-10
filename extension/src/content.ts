@@ -3,6 +3,7 @@ import * as reddit from "./sites/reddit.ts";
 import * as bsky from "./sites/bsky.ts";
 import * as twitter from "./sites/twitter.ts";
 import * as github from "./sites/github.ts";
+import * as linkedin from "./sites/linkedin.ts";
 import * as article from "./sites/article.ts";
 
 declare const __DEV__: boolean;
@@ -10,7 +11,7 @@ const DEBUG = __DEV__;
 
 const HIGHLIGHT_CLASS = "slop-highlight";
 
-const SITES = [reddit, bsky, twitter, github, article]; // first match wins
+const SITES = [reddit, bsky, twitter, github, linkedin, article]; // first match wins
 
 /** Lightweight way to check if text is English. Unfortunately the model handles non-English text poorly */
 function isMostlyNonLatin(text: string): boolean {
@@ -107,7 +108,7 @@ function analyzeAll() {
 }
 
 // Auto run on supported sites
-if (reddit.matches() || bsky.matches() || twitter.matches() || github.matches()) {
+if (reddit.matches() || bsky.matches() || twitter.matches() || github.matches() || linkedin.matches()) {
   setTimeout(analyzeNew, 2000);
 
   let debounce: ReturnType<typeof setTimeout> | null = null;
@@ -117,8 +118,10 @@ if (reddit.matches() || bsky.matches() || twitter.matches() || github.matches())
   }).observe(document.body, { childList: true, subtree: true });
 }
 
-chrome.runtime.onMessage.addListener((msg, _sender, _sendResponse) => {
-  if (msg.type === "analyze") {
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg.type === "ping") {
+    sendResponse();
+  } else if (msg.type === "analyze") {
     const sel = window.getSelection();
     const rect = sel?.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
     const container = document.createElement("div");
