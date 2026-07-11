@@ -102,24 +102,36 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
 /** Content script is statically injected on supported sites; elsewhere (generic
  *  fallback), inject it on demand via activeTab so we don't need a broad host
  *  permission just for the manual "Analyze" context menu commands. */
-async function ensureContentScript(tabId: number) {
+async function ensureContentScript(tabId: number, frameId: number) {
   try {
-    await chrome.tabs.sendMessage(tabId, { type: "ping" });
-  } catch {
-    await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
-    await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+    await chrome.tabs.sendMessage(tabId, { type: "ping" }, { frameId });
+    if (DEBUG) console.log("[slop bg] ping ok, content script already present in frame", frameId);
+  } catch (e) {
+    if (DEBUG) console.log("[slop bg] ping failed, injecting into frame", frameId, e);
+    await chrome.scripting.insertCSS({ target: { tabId, frameIds: [frameId] }, files: ["content.css"] });
+    await chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ["content.js"] });
+    if (DEBUG) console.log("[slop bg] injected content script into frame", frameId);
   }
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
-  await ensureContentScript(tab.id);
+  // Selection can happen inside an iframe (e.g. Word Online's editing surface),
+  // so target the frame the context menu was actually opened in.
+  const frameId = info.frameId ?? 0;
+  if (DEBUG) console.log("[slop bg] context menu clicked", info.menuItemId, "tab", tab.id, "frame", frameId, "frameUrl", info.frameUrl);
+  try {
+    await ensureContentScript(tab.id, frameId);
+  } catch (e) {
+    console.error("[slop bg] failed to ensure content script in frame", frameId, e);
+    return;
+  }
   if (info.menuItemId === "analyze-slop") {
-    chrome.tabs.sendMessage(tab.id, { type: "analyze", text: info.selectionText })
-      .catch(() => { });
+    chrome.tabs.sendMessage(tab.id, { type: "analyze", text: info.selectionText }, { frameId })
+      .catch((e) => console.error("[slop bg] failed to send analyze message", e));
   } else if (info.menuItemId === "analyze-all") {
-    chrome.tabs.sendMessage(tab.id, { type: "analyze-all" })
-      .catch(() => { });
+    chrome.tabs.sendMessage(tab.id, { type: "analyze-all" }, { frameId })
+      .catch((e) => console.error("[slop bg] failed to send analyze-all message", e));
   }
 });
 

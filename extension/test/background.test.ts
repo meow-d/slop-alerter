@@ -54,21 +54,21 @@ describe("background", () => {
 
   it("sends analyze message on selection click", async () => {
     await onClickedCb({ menuItemId: "analyze-slop", selectionText: "test text" }, { id: 1 });
-    expect(mockTabsSendMessage).toHaveBeenCalledWith(1, { type: "analyze", text: "test text" });
+    expect(mockTabsSendMessage).toHaveBeenCalledWith(1, { type: "analyze", text: "test text" }, { frameId: 0 });
   });
 
   it("sends analyze-all message on page click", async () => {
     mockTabsSendMessage.mockClear();
     await onClickedCb({ menuItemId: "analyze-all" }, { id: 2 });
-    expect(mockTabsSendMessage).toHaveBeenCalledWith(2, { type: "analyze-all" });
+    expect(mockTabsSendMessage).toHaveBeenCalledWith(2, { type: "analyze-all" }, { frameId: 0 });
   });
 
-  it("injects the content script when the ping finds no receiver", async () => {
+  it("injects the content script into the frame the menu was opened in", async () => {
     mockTabsSendMessage.mockRejectedValueOnce(new Error("receiving end does not exist"));
-    await onClickedCb({ menuItemId: "analyze-all" }, { id: 99 });
-    expect(mockInsertCSS).toHaveBeenCalledWith({ target: { tabId: 99 }, files: ["content.css"] });
-    expect(mockExecuteScript).toHaveBeenCalledWith({ target: { tabId: 99 }, files: ["content.js"] });
-    expect(mockTabsSendMessage).toHaveBeenCalledWith(99, { type: "analyze-all" });
+    await onClickedCb({ menuItemId: "analyze-all", frameId: 7 }, { id: 99 });
+    expect(mockInsertCSS).toHaveBeenCalledWith({ target: { tabId: 99, frameIds: [7] }, files: ["content.css"] });
+    expect(mockExecuteScript).toHaveBeenCalledWith({ target: { tabId: 99, frameIds: [7] }, files: ["content.js"] });
+    expect(mockTabsSendMessage).toHaveBeenCalledWith(99, { type: "analyze-all" }, { frameId: 7 });
   });
 
   describe("after model ready", () => {

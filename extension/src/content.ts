@@ -123,11 +123,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     sendResponse();
   } else if (msg.type === "analyze") {
     const sel = window.getSelection();
+    if (DEBUG) console.log("[slop] analyze received, rangeCount:", sel?.rangeCount, "fallback text:", msg.text?.slice(0, 80));
     const rect = sel?.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
     const container = document.createElement("div");
     if (sel?.rangeCount) container.appendChild(sel.getRangeAt(0).cloneContents());
     const text = container.hasChildNodes() ? toMarkdown(container) : msg.text;
-    if (DEBUG) console.log("[slop] analyze", text.slice(0, 80));
+    if (DEBUG) console.log("[slop] analyze text:", text.slice(0, 80), "rect:", rect);
     predict(text).then(({ label, confidence }) => {
       if (DEBUG) console.log("[slop] analyze result", label, confidence);
       const highlighted = label === "ai" ? highlightSelection() : null;
