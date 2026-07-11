@@ -1,5 +1,7 @@
 # AI Slop Alerter
-Browser extension that detects and flags AI slop, using a very bare-bones markdown conversion and a custom made fasttext model
+![](https://github.com/meow-d/slop-alerter/blob/main/extension/images/screenshot_3.png?raw=true)
+
+Browser extension that detects and flags text that sounds like AI slop, using a very bare-bones markdown conversion and a custom made fasttext model
 
 how to use:
 - on supported sites: it automatically runs "Analyze all text on page"
