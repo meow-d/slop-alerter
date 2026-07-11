@@ -42,7 +42,7 @@ pnpm run build
   - [x] try rule-based approach
   - [x] try transformers/bert-based approach
   - [x] rerun fasttext training
-  - [ ] idk how to handle github
+  - [ ] idk how to handle github and academic writing
 - [x] extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
@@ -52,6 +52,9 @@ pnpm run build
   - [x] more integrations
   - [ ] old reddit support.........
   - [ ] youtube comments
+  - [x] repurpose welcome.html into a config page
+  - [x] clicking on extension icon opens config page
+  - [x] rightclick context menu should have an icon
 
 ## folder structure
 - ml/ - uv python project

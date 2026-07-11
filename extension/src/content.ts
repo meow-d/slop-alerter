@@ -1,4 +1,5 @@
 import { Prediction, Block, toMarkdown } from "./utils.ts";
+import { getSettings } from "./settings.ts";
 import * as reddit from "./sites/reddit.ts";
 import * as bsky from "./sites/bsky.ts";
 import * as twitter from "./sites/twitter.ts";
@@ -109,13 +110,16 @@ function analyzeAll() {
 
 // Auto run on supported sites
 if (reddit.matches() || bsky.matches() || twitter.matches() || github.matches() || linkedin.matches()) {
-  setTimeout(analyzeNew, 2000);
+  getSettings().then(({ autoAnalyze }) => {
+    if (!autoAnalyze) return;
+    setTimeout(analyzeNew, 2000);
 
-  let debounce: ReturnType<typeof setTimeout> | null = null;
-  new MutationObserver(() => {
-    if (debounce) clearTimeout(debounce);
-    debounce = setTimeout(analyzeNew, 1000);
-  }).observe(document.body, { childList: true, subtree: true });
+    let debounce: ReturnType<typeof setTimeout> | null = null;
+    new MutationObserver(() => {
+      if (debounce) clearTimeout(debounce);
+      debounce = setTimeout(analyzeNew, 1000);
+    }).observe(document.body, { childList: true, subtree: true });
+  });
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

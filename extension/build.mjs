@@ -15,6 +15,8 @@ for (const f of ["manifest.json", "content.css", "welcome.html"]) {
   writeFileSync(`${DIST}/${f}`, content);
 }
 
+cpSync("images", `${DIST}/images`, { recursive: true });
+
 const esbuildOpts = {
   bundle: true,
   format: /** @type {"esm"} */ ("esm"),
@@ -32,6 +34,12 @@ await build({
   ...esbuildOpts,
   entryPoints: [`${SRC}/content.ts`],
   outfile: `${DIST}/content.js`,
+});
+
+await build({
+  ...esbuildOpts,
+  entryPoints: [`${SRC}/welcome.ts`],
+  outfile: `${DIST}/welcome.js`,
 });
 
 cpSync(`${FT}`, `${DIST}/fasttext`, { recursive: true });

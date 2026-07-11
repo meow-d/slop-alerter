@@ -2,18 +2,35 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Welcome</title>
+    <title>AI Slop Alerter settings</title>
   </head>
+
   <body>
-    <p>Thanks for installing the extension!</p>
+    <p>Thanks for installing!</p>
+
+    <h3>Settings</h3>
+    <p><label><input type="checkbox" id="auto-analyze" />Automatically analyze text on supported sites (reddit, bsky, twitter, github, linkedin)</label></p>
+    <p><label>AI confidence threshold (default: 0.75): <span id="threshold-value"></span><input type="range" id="threshold" min="0.5" max="0.95" step="0.05" /></label></p>
+
     <h3>How to use</h3>
     <ul>
-      <li>on supported sites: it automatically runs "Analyze all text on page"</li>
-      <li>or manually: right click &gt; "Analyze all text on page"</li>
+      <li>on supported sites: if enabled, the extension automatically runs "Analyze all text on page"</li>
+      <li>manually: right click &gt; "Analyze all text on page"</li>
       <li>manually on specific sections: highlight sections you want &gt; right click &gt; "Analyze for AI slop"</li>
     </ul>
+
     <h3>Disclaimer</h3>
     <p>Please be warned that "AI content detection" itself is extremely difficult, and I personally believe it's theoretically impossible. As such, the intent of the model is <b>not</b> accurate AI detection, but to imitate your human ai slop senses.</p>
+    <p>It is also trained on mostly social media datasets, there will be plenty of false positives on non-socials until I fix that.</p>
     <p>Even when I'm using it, I find myself disagreeing with the model's judgement occationally. <b>Trust your own judgement over the model.</b></p>
+
+    <h3>Some example text for you to test the detector</h3>
+    <h4>1</h4>
+    According to all known laws of aviation, there is no way that a bee should be able to fly. Its wings are too small to get its fat little body off the ground. The bee, of course, flies anyway because bees don't care what humans think is impossible.
+
+    <h4>2</h4>
+    I should note upfront that I'm not an entomologist, so take this with appropriate skepticism. Bumblebees do, in fact, fly, despite a popular claim that classical aerodynamics can't explain how. That claim is a bit of an oversimplification: it stems from applying fixed-wing aircraft equations to an insect that flaps its wings roughly 200 times per second in a complex figure-eight motion, which those equations were never built to model. Once researchers accounted for unsteady aerodynamics and vortex generation, the "mystery" mostly resolved. So it's less that bees are defying physics and more that our early models were incomplete. If you want, I can go into the specific mechanics (leading-edge vortices, wing rotation, that sort of thing).
+
+    <script type="module" src="welcome.js"></script>
   </body>
 </html>

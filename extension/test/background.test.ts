@@ -3,11 +3,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 let onInstalledCb: () => void;
 let onClickedCb: (info: any, tab: any) => Promise<void>;
+let onActionClickedCb: () => void;
 let onMessageCb: (msg: any, sender: any, sendResponse: any) => void;
 const mockCreate = vi.fn();
 const mockTabsSendMessage = vi.fn(() => Promise.resolve());
 const mockInsertCSS = vi.fn(() => Promise.resolve());
 const mockExecuteScript = vi.fn(() => Promise.resolve());
+const mockStorageGet = vi.fn((defaults: any) => Promise.resolve(defaults));
 
 const mockPredict = vi.fn(() => ({
   size: () => 2,
@@ -25,13 +27,18 @@ globalThis.chrome = {
     onInstalled: { addListener: vi.fn((cb: any) => { onInstalledCb = cb; }) },
     onMessage: { addListener: vi.fn((cb: any) => { onMessageCb = cb; }) },
     getURL: vi.fn((p: string) => `chrome-extension://test/${p}`),
+    openOptionsPage: vi.fn(),
   },
   contextMenus: {
     create: mockCreate,
     onClicked: { addListener: vi.fn((cb: any) => { onClickedCb = cb; }) },
   },
+  action: {
+    onClicked: { addListener: vi.fn((cb: any) => { onActionClickedCb = cb; }) },
+  },
   tabs: { sendMessage: mockTabsSendMessage },
   scripting: { insertCSS: mockInsertCSS, executeScript: mockExecuteScript },
+  storage: { local: { get: mockStorageGet } },
 } as any;
 
 await import("../src/background.ts");
@@ -69,6 +76,11 @@ describe("background", () => {
     expect(mockInsertCSS).toHaveBeenCalledWith({ target: { tabId: 99, frameIds: [7] }, files: ["content.css"] });
     expect(mockExecuteScript).toHaveBeenCalledWith({ target: { tabId: 99, frameIds: [7] }, files: ["content.js"] });
     expect(mockTabsSendMessage).toHaveBeenCalledWith(99, { type: "analyze-all" }, { frameId: 7 });
+  });
+
+  it("opens the options page when the toolbar icon is clicked", () => {
+    onActionClickedCb();
+    expect(globalThis.chrome.runtime.openOptionsPage).toHaveBeenCalled();
   });
 
   describe("after model ready", () => {

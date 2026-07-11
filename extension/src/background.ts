@@ -1,4 +1,5 @@
 import { getFastTextClass, getFastTextModule, FastTextModel } from "fasttext.wasm.js/common";
+import { getSettings } from "./settings.ts";
 
 declare const __DEV__: boolean;
 const DEBUG = __DEV__;
@@ -39,7 +40,7 @@ async function loadFastTextModel() {
   return loading;
 }
 
-function predictFastText(text: string): Prediction {
+function predictFastText(text: string, threshold: number): Prediction {
   if (!model) return { label: "human", confidence: 0 };
   const result = model.predict(text, 2, 0);
   const probs: Record<string, number> = {};
@@ -50,9 +51,8 @@ function predictFastText(text: string): Prediction {
   const aiProb = probs["__label__ai"] ?? 0;
   const humanProb = probs["__label__human"] ?? 0;
   if (DEBUG) console.log("[slop] predict", "ai:", aiProb, "human:", humanProb);
-  const THRESHOLD = 0.75;
   return {
-    label: aiProb >= THRESHOLD && aiProb > humanProb ? "ai" : "human",
+    label: aiProb >= threshold && aiProb > humanProb ? "ai" : "human",
     confidence: Math.max(aiProb, humanProb),
   };
 }
@@ -135,6 +135,10 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
+chrome.action.onClicked.addListener(() => {
+  chrome.runtime.openOptionsPage();
+});
+
 if (BACKEND === "fasttext") {
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg.type !== "predict") return;
@@ -149,7 +153,8 @@ if (BACKEND === "fasttext") {
         sendResponse({ label: "human", confidence: 0 });
         return;
       }
-      sendResponse(predictFastText(msg.text));
+      const { threshold } = await getSettings();
+      sendResponse(predictFastText(msg.text, threshold));
     })();
     return true; // keep port open for async response
   });

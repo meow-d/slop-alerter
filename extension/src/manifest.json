@@ -3,7 +3,7 @@
   "name": "AI Slop Alerter",
   "version": "0.1.1",
   "description": "Fast and lightweight AI slop detection that runs while you browse the internet",
-  "permissions": ["contextMenus", "activeTab", "scripting"],
+  "permissions": ["contextMenus", "activeTab", "scripting", "storage"],
   "host_permissions": ["*://*.officeapps.live.com/*", "*://webshell.suite.office.com/*"],
   "browser_specific_settings": {
     "gecko": {
@@ -12,6 +12,25 @@
         "required": ["none"]
       }
     }
+  },
+  "icons": {
+    "16": "images/icon16.png",
+    "32": "images/icon32.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "images/icon16.png",
+      "32": "images/icon32.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png"
+    },
+    "default_title": "AI Slop Alerter settings"
+  },
+  "options_ui": {
+    "page": "welcome.html",
+    "open_in_tab": true
   },
   "background": {
     "service_worker": "background.js",
