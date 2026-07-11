@@ -46,6 +46,7 @@
         "*://bsky.app/*",
         "*://github.com/*",
         "*://*.linkedin.com/*",
+        "*://*.youtube.com/*",
         "*://*.officeapps.live.com/*",
         "*://webshell.suite.office.com/*"
       ],

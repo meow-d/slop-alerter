@@ -14,6 +14,7 @@ supported sites:
 - bsky
 - linkedin (broken?)
 - github (tons of false positives for now)
+- youtube (comments and video description)
 - generic article (fallback for everyting that isn't supported, if you decide to manually run Analyze all)
 
 primarily motivated by non stop exposure to claude slop on ai reddit, normie twitter and 99% of linkedin. every single sentence just sounds like "it's not just a slop layer structure, it's a slop alerter — the core tension is that it's genuinely interesting: capture on-mobile signal -> brake + dragon layer" or something.
@@ -50,8 +51,8 @@ pnpm run build
   - [x] auto analyze text
   - [x] skip non english text
   - [x] more integrations
-  - [ ] old reddit support.........
-  - [ ] youtube comments
+  - [x] old reddit support.........
+  - [x] youtube comments
   - [x] repurpose welcome.html into a config page
   - [x] clicking on extension icon opens config page
   - [x] rightclick context menu should have an icon

@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import * as reddit from "../src/sites/reddit.ts";
 import * as bsky from "../src/sites/bsky.ts";
 import * as twitter from "../src/sites/twitter.ts";
+import * as youtube from "../src/sites/youtube.ts";
 import * as article from "../src/sites/article.ts";
 
 function loadFixture(name: string): string {
@@ -108,6 +109,29 @@ describe("reddit integration", () => {
     printBlocks("Reddit Home Fixture", blocks);
 
     expect(blocks.length).toBeGreaterThan(0);
+  });
+
+  it("extracts post and comment text from old.reddit.com via .md", () => {
+    setHostname("old.reddit.com");
+    document.body.innerHTML = `
+      <div class="usertext-body">
+        <div class="md"><p>This is the self-text of an old reddit post, long enough to pass the twenty character minimum.</p></div>
+      </div>
+      <div class="comment">
+        <div class="usertext-body">
+          <div class="md"><p>This is a top-level comment on old reddit, also long enough to pass the filter.</p></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="md">short</div>
+      </div>
+    `;
+
+    const blocks = reddit.getBlocks();
+
+    expect(blocks.length).toBe(2);
+    expect(blocks[0].text).toContain("self-text");
+    expect(blocks[1].text).toContain("top-level comment");
   });
 });
 
@@ -244,6 +268,51 @@ describe("twitter integration", () => {
     const blocks = twitter.getBlocks();
     expect(blocks.length).toBe(1);
     expect(blocks[0].text).toContain("long enough");
+  });
+});
+
+// youtube
+describe("youtube integration", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    setHostname("www.youtube.com");
+  });
+
+  it("matches on www.youtube.com", () => {
+    expect(youtube.matches()).toBe(true);
+  });
+
+  it("does not match on other hostnames", () => {
+    setHostname("reddit.com");
+    expect(youtube.matches()).toBe(false);
+  });
+
+  it("extracts comments and video description from synthetic markup", () => {
+    document.body.innerHTML = `
+      <div id="description">
+        <yt-attributed-string>In this video we walk through the entire process of setting up a local LLM inference server, from picking hardware to benchmarking throughput.</yt-attributed-string>
+      </div>
+      <ytd-comment-view-model>
+        <ytd-expander>
+          <yt-attributed-string>This is a well thought out comment that is long enough to pass the thirty character minimum filter for youtube comments.</yt-attributed-string>
+        </ytd-expander>
+      </ytd-comment-view-model>
+      <ytd-comment-view-model>
+        <ytd-expander>
+          <yt-attributed-string>too short</yt-attributed-string>
+        </ytd-expander>
+      </ytd-comment-view-model>
+    `;
+
+    const blocks = youtube.getBlocks();
+
+    console.log(`\n--- youtube synthetic markup ---`);
+    console.log(`  blocks (>=30 chars): ${blocks.length}`);
+    printBlocks("Youtube Synthetic", blocks);
+
+    expect(blocks.length).toBe(2);
+    expect(blocks[0].text).toContain("well thought out comment");
+    expect(blocks[1].text).toContain("local LLM inference server");
   });
 });
 

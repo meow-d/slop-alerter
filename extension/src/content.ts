@@ -5,6 +5,7 @@ import * as bsky from "./sites/bsky.ts";
 import * as twitter from "./sites/twitter.ts";
 import * as github from "./sites/github.ts";
 import * as linkedin from "./sites/linkedin.ts";
+import * as youtube from "./sites/youtube.ts";
 import * as article from "./sites/article.ts";
 
 declare const __DEV__: boolean;
@@ -12,7 +13,7 @@ const DEBUG = __DEV__;
 
 const HIGHLIGHT_CLASS = "slop-highlight";
 
-const SITES = [reddit, bsky, twitter, github, linkedin, article]; // first match wins
+const SITES = [reddit, bsky, twitter, github, linkedin, youtube, article]; // first match wins
 
 /** Lightweight way to check if text is English. Unfortunately the model handles non-English text poorly */
 function isMostlyNonLatin(text: string): boolean {
@@ -109,7 +110,7 @@ function analyzeAll() {
 }
 
 // Auto run on supported sites
-if (reddit.matches() || bsky.matches() || twitter.matches() || github.matches() || linkedin.matches()) {
+if (reddit.matches() || bsky.matches() || twitter.matches() || github.matches() || linkedin.matches() || youtube.matches()) {
   getSettings().then(({ autoAnalyze }) => {
     if (!autoAnalyze) return;
     setTimeout(analyzeNew, 2000);
