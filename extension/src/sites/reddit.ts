@@ -14,15 +14,7 @@ export function matches(): boolean {
   return location.hostname.endsWith("reddit.com");
 }
 
-function getOldRedditBlocks(): Block[] {
-  return Array.from(document.querySelectorAll(".md"))
-    .map((el) => ({ text: toMarkdown(el), elements: [el] }))
-    .filter((b) => b.text.length >= 20);
-}
-
 export function getBlocks(): Block[] {
-  if (location.hostname === "old.reddit.com") return getOldRedditBlocks();
-
   const posts = Array.from(document.querySelectorAll("shreddit-post"))
     .map((el) => ({ text: postText(el), elements: [el] }))
     .filter((b) => b.text.length >= 20);

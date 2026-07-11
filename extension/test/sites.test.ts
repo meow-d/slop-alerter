@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as reddit from "../src/sites/reddit.ts";
+import * as oldReddit from "../src/sites/old-reddit.ts";
 import * as bsky from "../src/sites/bsky.ts";
 import * as twitter from "../src/sites/twitter.ts";
 import * as youtube from "../src/sites/youtube.ts";
@@ -111,8 +112,16 @@ describe("reddit integration", () => {
     expect(blocks.length).toBeGreaterThan(0);
   });
 
-  it("extracts post and comment text from old.reddit.com via .md", () => {
+});
+
+// old reddit
+describe("old reddit integration", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
     setHostname("old.reddit.com");
+  });
+
+  it("extracts post and comment text via .md", () => {
     document.body.innerHTML = `
       <div class="usertext-body">
         <div class="md"><p>This is the self-text of an old reddit post, long enough to pass the twenty character minimum.</p></div>
@@ -127,7 +136,7 @@ describe("reddit integration", () => {
       </div>
     `;
 
-    const blocks = reddit.getBlocks();
+    const blocks = oldReddit.getBlocks();
 
     expect(blocks.length).toBe(2);
     expect(blocks[0].text).toContain("self-text");
@@ -201,6 +210,24 @@ describe("bsky integration", () => {
     expect(blocks[0].text).toContain("First paragraph");
     expect(blocks[0].text).toContain("Second paragraph");
     expect(blocks[0].text).toContain("\n");
+  });
+
+  it("excludes username/handle/timestamp chrome, matching current bsky markup (data-word-wrap, no data-testid=postText)", () => {
+    document.body.innerHTML = `
+      <div role="link" tabindex="0" data-testid="postThreadItem-by-meribel123.bsky.social">
+        <a href="/profile/meribel123.bsky.social">meribel123.bsky.social</a>
+        <a href="/profile/meribel123.bsky.social">&nbsp;@meribel123.bsky.social</a>
+        <a href="/profile/meribel123.bsky.social/post/3mqd6dxv7ck22">8h</a>
+        <div dir="auto" data-word-wrap="1">This reply is long enough to pass the thirty character minimum filter.</div>
+        <button aria-label="Reply (0 replies)">Reply</button>
+      </div>
+    `;
+
+    const blocks = bsky.getBlocks();
+    expect(blocks.length).toBe(1);
+    expect(blocks[0].text).toBe("This reply is long enough to pass the thirty character minimum filter.");
+    expect(blocks[0].text).not.toContain("meribel123");
+    expect(blocks[0].text).not.toContain("Reply");
   });
 });
 
