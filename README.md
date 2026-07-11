@@ -19,18 +19,8 @@ primarily motivated by non stop exposure to claude slop on ai reddit, normie twi
 disclaimer: in my opinion, "AI content detection" itself is a theoretically impossible task. as such, the intent of the model is not accurate AI detection, but to imitate your human ai slop senses. so trust your own judgement over the model.
 
 ## installation
-### firefox
-ughhhh i'll publish it later
-
-### chrome (manual)
-i didn't know i have to pay $5 to publish an extension. i *might* do that when i have the money but i don't feel like doing that right now.
-
-- download the extension
-- unzip somewhere
-- go to `chrome://extensions/`
-- enable developer mode
-- press load unpacked
-- open the folder
+- [Firefox](https://addons.mozilla.org/en-US/firefox/addon/ai-slop-alerter/)
+- [Chrome](https://chromewebstore.google.com/detail/ai-slop-alerter/gcddjejefghaegcallnbgghdnlagidhe)
 
 ## build
 ```
