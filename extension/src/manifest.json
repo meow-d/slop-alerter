@@ -44,6 +44,8 @@
         "*://twitter.com/*",
         "*://x.com/*",
         "*://bsky.app/*",
+        "*://witchsky.app/*",
+        "*://blacksky.community/*",
         "*://github.com/*",
         "*://*.linkedin.com/*",
         "*://*.youtube.com/*",

@@ -1,13 +1,12 @@
 import { Block, toMarkdown } from "../utils.ts";
 
+const BSKY_CLIENTS = ['bsky.app', 'witchsky.app', 'blacksky.community']
 const POST_SELECTOR = '[data-testid^="feedItem-by-"],[data-testid^="postThreadItem-by-"]';
-// The actual post text node. Bluesky used to tag it data-testid="postText";
-// newer markup instead uses data-word-wrap="1". Match both for safety.
 const TEXT_SELECTOR = '[data-testid="postText"], [data-word-wrap="1"]';
 const MIN_CHARS = 30;
 
 export function matches(): boolean {
-  return location.hostname === "bsky.app";
+  return BSKY_CLIENTS.includes(location.hostname);
 }
 
 export function getBlocks(): Block[] {
