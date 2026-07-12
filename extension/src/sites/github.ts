@@ -7,7 +7,7 @@ export function matches(): boolean {
 }
 
 export function getBlocks(): Block[] {
-  const bodies = Array.from(document.querySelectorAll(".markdown-body"))
+  const bodies = Array.from(document.querySelectorAll('[data-testid="markdown-body"], article.markdown-body'))
     .map((el) => ({ text: toMarkdown(el), elements: [el] }));
 
   const desc = document.querySelector('[data-partial-name="codeViewRepoRoute.Sidebar"] p');
