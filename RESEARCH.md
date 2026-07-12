@@ -163,7 +163,18 @@
   - trust: A
   - status: selected
 
+- manually scrape github for readme's
+  - note: search repos with coauthored with claude, partial clone README.md only, check if claude wrote the readme
+
 ### human
+- https://www.kaggle.com/datasets/github/github-repos
+  - year: 2019
+  - rows: ???
+  - genre: git repo readme
+  - trust: A
+  - note: need preprocessing to get readme. maybe use bigquery?
+  - status: not selected
+
 - https://www.kaggle.com/datasets/kazanova/sentiment140
   - year: 2017
   - rows: 1600000
