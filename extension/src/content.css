@@ -3,11 +3,10 @@
 }
 
 .slop-popup {
-  position: absolute;
-  z-index: 2147483647;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: 4px;
   padding: 2px 5px;
   background: #fff;
   border: 1px solid #cacaca;
