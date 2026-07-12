@@ -4,9 +4,9 @@ import { getSettings } from "./settings.ts";
 declare const __DEV__: boolean;
 const DEBUG = __DEV__;
 
-// hardcoded for testing: which classifier handles "predict" messages. "transformers"
-// is handled by offscreen.ts instead of here, since its wasm backend uses dynamic
-// import(), which service workers forbid.
+// alternative transformers backend for testing
+// "transformers" is handled by offscreen.ts instead of here, since its wasm backend uses dynamic import(), which service workers forbid.
+// TODO remove entirely
 const BACKEND: "fasttext" | "transformers" = "fasttext";
 
 type Prediction = { label: "ai" | "human"; confidence: number };
@@ -80,7 +80,6 @@ function initBackend() {
   else ensureOffscreenDocument();
 }
 
-// Load on every service worker startup, not just install
 initBackend();
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
@@ -94,14 +93,18 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
     title: "Analyze all text on page",
     contexts: ["page"],
   });
-  initBackend();
+  chrome.contextMenus.create({
+    id: "settings",
+    title: "Settings",
+    contexts: ["action"],
+  });
 
   if (reason === "install" && !DEBUG) chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
 });
 
-/** Content script is statically injected on supported sites; elsewhere (generic
- *  fallback), inject it on demand via activeTab so we don't need a broad host
- *  permission just for the manual "Analyze" context menu commands. */
+/** Inject content script
+ *  For auto-analyze, automatially inject on supported sites.
+ *  For manual analyze, inject on ActiveTab, so that we don't need a broad host permission. */
 async function ensureContentScript(tabId: number, frameId: number) {
   try {
     await chrome.tabs.sendMessage(tabId, { type: "ping" }, { frameId });
@@ -116,8 +119,7 @@ async function ensureContentScript(tabId: number, frameId: number) {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
-  // Selection can happen inside an iframe (e.g. Word Online's editing surface),
-  // so target the frame the context menu was actually opened in.
+  // Iframe ID, as selection can happen inside an iframe (e.g. Word Online)
   const frameId = info.frameId ?? 0;
   if (DEBUG) console.log("[slop bg] context menu clicked", info.menuItemId, "tab", tab.id, "frame", frameId, "frameUrl", info.frameUrl);
   try {
@@ -132,6 +134,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   } else if (info.menuItemId === "analyze-all") {
     chrome.tabs.sendMessage(tab.id, { type: "analyze-all" }, { frameId })
       .catch((e) => console.error("[slop bg] failed to send analyze-all message", e));
+  } else if (info.menuItemId === "settings") {
+    chrome.runtime.openOptionsPage();
   }
 });
 
