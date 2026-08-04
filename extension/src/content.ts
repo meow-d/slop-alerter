@@ -12,8 +12,6 @@ import * as article from "./sites/article.ts";
 declare const __DEV__: boolean;
 const DEBUG = __DEV__;
 
-const HIGHLIGHT_CLASS = "slop-highlight";
-
 const SITES = [oldReddit, reddit, bsky, twitter, github, linkedin, youtube, article]; // first match wins
 
 /** Lightweight way to check if text is English. Unfortunately the model handles non-English text poorly */
@@ -38,7 +36,7 @@ function predict(text: string): Promise<Prediction> {
   });
 }
 
-function showFloatingDiv(anchor: Element, label: string, confidence: number, elements: Element[] = []) {
+function showFloatingDiv(anchor: Element, label: string, confidence: number) {
   const popup = document.createElement("span");
   popup.className = "slop-popup";
 
@@ -57,20 +55,15 @@ function showFloatingDiv(anchor: Element, label: string, confidence: number, ele
 
   popup.append(labelSpan, confidenceSpan, closeButton);
   anchor.appendChild(popup);
-  closeButton.addEventListener("click", () => {
-    popup.remove();
-    for (const el of elements) el.classList.remove(HIGHLIGHT_CLASS);
-  });
+  closeButton.addEventListener("click", () => popup.remove());
 }
 
-/** Wraps the current selection in a span, always, so callers have an anchor to append
- * the result popup into. `highlight` controls whether it also gets the yellow highlight. */
-function wrapSelection(highlight: boolean): Element | null {
+/** Wraps the current selection in a span, so the result popup has an anchor to append into. */
+function wrapSelection(): Element | null {
   const sel = window.getSelection();
   if (!sel?.rangeCount) return null;
   const range = sel.getRangeAt(0);
   const span = document.createElement("span");
-  if (highlight) span.className = HIGHLIGHT_CLASS;
   try {
     range.surroundContents(span);
     return span;
@@ -86,8 +79,7 @@ function getBlocks(): Block[] {
 
 function showBlockResult(el: Element, label: string, confidence: number) {
   if (label !== "ai") return;
-  el.classList.add(HIGHLIGHT_CLASS);
-  showFloatingDiv(el, label, confidence, [el]);
+  showFloatingDiv(el, label, confidence);
 }
 
 const analyzed = new WeakSet<Element>();
@@ -136,8 +128,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (DEBUG) console.log("[slop] analyze text:", text.slice(0, 80));
     predict(text).then(({ label, confidence }) => {
       if (DEBUG) console.log("[slop] analyze result", label, confidence);
-      const wrapped = hasSelection ? wrapSelection(label === "ai") : null;
-      if (wrapped) showFloatingDiv(wrapped, label, confidence, label === "ai" ? [wrapped] : []);
+      const wrapped = hasSelection ? wrapSelection() : null;
+      if (wrapped) showFloatingDiv(wrapped, label, confidence);
     });
   } else if (msg.type === "analyze-all") {
     analyzeAll();
