@@ -164,7 +164,8 @@
   - status: selected
 
 - manually scrape github for readme's
-  - note: search repos with coauthored with claude, partial clone README.md only, check if claude wrote the readme
+  - note: search commits for anthropic noreply email (claude code bot), verify every README commit is claude via commits API (rejects Co-Authored-By repos). download_github.py -> dataset/github_readmes/ai.jsonl, needs GITHUB_TOKEN
+  - status: selected
 
 ### human
 - https://www.kaggle.com/datasets/github/github-repos
@@ -172,8 +173,8 @@
   - rows: ???
   - genre: git repo readme
   - trust: A
-  - note: need preprocessing to get readme. maybe use bigquery?
-  - status: not selected
+  - note: no downloadable files, data lives in bigquery-public-data.github_repos.readme_contents. pulled via kaggle notebook (notebook_github_readmes.py) -> dataset/github_readmes/human.jsonl. 25k train + 4k eval
+  - status: selected
 
 - https://www.kaggle.com/datasets/kazanova/sentiment140
   - year: 2017
