@@ -102,9 +102,8 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install" && !DEBUG) chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
 });
 
-/** Inject content script
- *  For auto-analyze, automatially inject on supported sites.
- *  For manual analyze, inject on ActiveTab, so that we don't need a broad host permission. */
+/** Inject content script for manual analyze, so that we don't need a broad host permission.
+ *  For auto-analyze, content_scripts is used. */
 async function ensureContentScript(tabId: number, frameId: number) {
   try {
     await chrome.tabs.sendMessage(tabId, { type: "ping" }, { frameId });

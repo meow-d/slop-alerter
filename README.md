@@ -11,8 +11,8 @@ how to use:
 supported sites:
 - reddit
 - twitter
-- bsky
-- linkedin (broken?)
+- bsky (plus witchsky and blacksky)
+- linkedin
 - github (tons of false positives for now)
 - youtube (comments and video description)
 - generic article (fallback for everyting that isn't supported, if you decide to manually run Analyze all)
