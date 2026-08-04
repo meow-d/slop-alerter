@@ -54,7 +54,7 @@ function showFloatingDiv(anchor: Element, label: string, confidence: number) {
   closeButton.textContent = "×";
 
   popup.append(labelSpan, confidenceSpan, closeButton);
-  anchor.appendChild(popup);
+  anchor.prepend(popup);
   closeButton.addEventListener("click", () => popup.remove());
 }
 
