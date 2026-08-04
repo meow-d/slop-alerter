@@ -3,12 +3,17 @@ import csv
 import glob
 import hashlib
 import json
+import os
+import re
+import sys
 from pathlib import Path
 
 import pyarrow.parquet as pq
 
 DATA_DIR = Path(__file__).parent / "dataset"
 OUT = Path(__file__).parent / "data.jsonl"
+CACHE_DIR = Path(__file__).parent / "cache"
+REFRESH = "--refresh" in sys.argv
 
 
 def _find_csv(directory) -> list[Path]:
@@ -263,6 +268,35 @@ SOURCES = [
 ]
 
 
+def iter_cached(name, fn):
+    """Yield records for a source, caching extraction to data/cache/{name}.jsonl.
+
+    The cache is reused when it's newer than everything under dataset/{name},
+    so adding a new source doesn't re-parse all raw datasets. `--refresh`
+    forces re-extraction of every source. Only successful extractions are
+    cached (a partial tmp is left behind on error).
+    """
+    src_dir = DATA_DIR / name
+    newest_input = 0.0
+    if src_dir.exists():
+        newest_input = max((p.stat().st_mtime for p in src_dir.rglob("*") if p.is_file()), default=0.0)
+
+    cache = CACHE_DIR / f"{name}.jsonl"
+    if not REFRESH and cache.exists() and (newest_input == 0.0 or cache.stat().st_mtime > newest_input):
+        with open(cache) as f:
+            for line in f:
+                yield json.loads(line)
+        return
+
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = cache.with_suffix(".tmp")
+    with open(tmp, "w") as f:
+        for r in fn():
+            f.write(json.dumps(r) + "\n")
+            yield r
+    os.replace(tmp, cache)
+
+
 def balance(path=None):
     """Downsample majority class to match minority class count in-place."""
     import os
@@ -302,7 +336,7 @@ if __name__ == "__main__":
         for name, fn in SOURCES:
             n = 0
             try:
-                for r in fn():
+                for r in iter_cached(name, fn):
                     h = hashlib.md5(r["text"].encode()).hexdigest()
                     if h in seen:
                         continue
