@@ -241,6 +241,36 @@ def extract_moltbook():
                     yield {"text": text, "label": "ai"}
 
 
+def normalize_readme(text):
+    """Normalize readme markdown to roughly match the extension's toMarkdown output.
+
+    The extension renders markdown-body HTML, so images/badges (no text) and
+    HTML comments disappear. Code fences, headings and links are kept as-is.
+    """
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"<img[^>]*>", "", text, flags=re.I | re.S)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+def extract_github_readmes():
+    """Yield {text, label} from downloaded github readmes (human + ai)."""
+    base = DATA_DIR / "github_readmes"
+    if not base.exists():
+        return
+    for filename, label in (("human.jsonl", "human"), ("ai.jsonl", "ai")):
+        path = base / filename
+        if not path.exists():
+            continue
+        with open(path) as f:
+            for line in f:
+                row = json.loads(line)
+                text = normalize_readme(row.get("text") or "")
+                if text:
+                    yield {"text": text, "label": label}
+
+
 def dedup(records):
     """Yield records with unique text (by hash)."""
     seen = set()
@@ -265,6 +295,7 @@ SOURCES = [
     ("raid", extract_raid),
     ("lmsys", extract_lmsys),
     ("moltbook", extract_moltbook),
+    ("github_readmes", extract_github_readmes),
 ]
 
 
