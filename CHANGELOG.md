@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 - 2026-08-07
+### Changed
+- Model handles Github readmes much better, with less false positive
+- Lighter AI slop highlight color
+- AI slop highlight is now optional, with a toggle in the settings
+
 ## 0.1.2 - 2026-07-12
 ### Added
 - Add settings page
