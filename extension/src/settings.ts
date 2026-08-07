@@ -1,5 +1,6 @@
 export const DEFAULT_SETTINGS = {
   autoAnalyze: true,
+  highlight: false,
   threshold: 0.75,
 };
 

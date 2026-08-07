@@ -12,6 +12,8 @@ import * as article from "./sites/article.ts";
 declare const __DEV__: boolean;
 const DEBUG = __DEV__;
 
+const HIGHLIGHT_CLASS = "slop-highlight";
+
 const SITES = [oldReddit, reddit, bsky, twitter, github, linkedin, youtube, article]; // first match wins
 
 /** Lightweight way to check if text is English. Unfortunately the model handles non-English text poorly */
@@ -36,7 +38,8 @@ function predict(text: string): Promise<Prediction> {
   });
 }
 
-function showFloatingDiv(anchor: Element, label: string, confidence: number) {
+function showFloatingDiv(anchor: Element, label: string, confidence: number, elements: Element[] = []) {
+  if (anchor.querySelector(".slop-popup")) return;
   const popup = document.createElement("span");
   popup.className = "slop-popup";
 
@@ -54,8 +57,11 @@ function showFloatingDiv(anchor: Element, label: string, confidence: number) {
   closeButton.textContent = "×";
 
   popup.append(labelSpan, confidenceSpan, closeButton);
-  anchor.prepend(popup);
-  closeButton.addEventListener("click", () => popup.remove());
+  anchor.append(popup);
+  closeButton.addEventListener("click", () => {
+    popup.remove();
+    for (const el of elements) el.classList.remove(HIGHLIGHT_CLASS);
+  });
 }
 
 /** Wraps the current selection in a span, so the result popup has an anchor to append into. */
@@ -77,14 +83,16 @@ function getBlocks(): Block[] {
   return site?.getBlocks() ?? [];
 }
 
-function showBlockResult(el: Element, label: string, confidence: number) {
+function showBlockResult(el: Element, label: string, confidence: number, highlight: boolean) {
   if (label !== "ai") return;
-  showFloatingDiv(el, label, confidence);
+  if (highlight) el.classList.add(HIGHLIGHT_CLASS);
+  showFloatingDiv(el, label, confidence, [el]);
 }
 
 const analyzed = new WeakSet<Element>();
 
-function analyzeNew() {
+async function analyzeNew() {
+  const { highlight } = await getSettings();
   const blocks = getBlocks().filter(({ elements }) => elements.every((el) => !analyzed.has(el)));
   if (DEBUG) console.log("[slop] analyzeNew", blocks.length, "new blocks");
   for (const { text, elements } of blocks) {
@@ -92,7 +100,7 @@ function analyzeNew() {
     if (isMostlyNonLatin(text)) continue;
     predict(text).then(({ label, confidence }) => {
       if (DEBUG) console.log("[slop] block result", label, confidence, text);
-      for (const el of elements) showBlockResult(el, label, confidence);
+      for (const el of elements) showBlockResult(el, label, confidence, highlight);
     });
   }
 }
@@ -126,10 +134,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (hasSelection) container.appendChild(sel.getRangeAt(0).cloneContents());
     const text = container.hasChildNodes() ? toMarkdown(container) : msg.text;
     if (DEBUG) console.log("[slop] analyze text:", text.slice(0, 80));
-    predict(text).then(({ label, confidence }) => {
+    predict(text).then(async ({ label, confidence }) => {
       if (DEBUG) console.log("[slop] analyze result", label, confidence);
       const wrapped = hasSelection ? wrapSelection() : null;
-      if (wrapped) showFloatingDiv(wrapped, label, confidence);
+      if (wrapped) {
+        if (label === "ai" && (await getSettings()).highlight) wrapped.classList.add(HIGHLIGHT_CLASS);
+        showFloatingDiv(wrapped, label, confidence, [wrapped]);
+      }
     });
   } else if (msg.type === "analyze-all") {
     analyzeAll();
