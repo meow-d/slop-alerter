@@ -372,6 +372,7 @@ if __name__ == "__main__":
                     if h in seen:
                         continue
                     seen.add(h)
+                    r["source"] = name
                     f.write(json.dumps(r) + "\n")
                     total += 1
                     if r["label"] == "ai":

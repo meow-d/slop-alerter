@@ -1,5 +1,6 @@
 """Train a fasttext model on the standardized data.jsonl."""
 import json
+import os
 import random
 from pathlib import Path
 
@@ -7,6 +8,10 @@ import fasttext
 
 DATA_JSONL = Path(__file__).parent.parent / "data" / "data.jsonl"
 MODEL_DIR = Path(__file__).parent
+
+# github human readmes are ~0.7% of the human class; repeat them so the model
+# actually learns what a human-written readme looks like (github FP fix).
+GITHUB_WEIGHT = int(os.environ.get("GITHUB_WEIGHT", "20"))
 
 random.seed(42)
 
@@ -27,8 +32,10 @@ if __name__ == "__main__":
             record = json.loads(line)
             ft_line = to_fasttext_line(record)
             if random.random() < 0.9:
-                ftrain.write(ft_line + "\n")
-                train_count += 1
+                copies = GITHUB_WEIGHT if record.get("source") == "github_readmes" and record["label"] == "human" else 1
+                for _ in range(copies):
+                    ftrain.write(ft_line + "\n")
+                train_count += copies
             else:
                 fvalid.write(ft_line + "\n")
                 valid_count += 1
