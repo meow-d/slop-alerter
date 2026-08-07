@@ -9,19 +9,26 @@ import sys
 from pathlib import Path
 
 import fasttext
+import numpy as np
+
+# fasttext 0.9.3 calls np.array(probs, copy=False), which numpy>=2 rejects when
+# a copy is needed. Drop the copy flag so predict works.
+_orig_array = np.array
+def _array_allow_copy(*args, **kwargs):
+    kwargs.pop("copy", None)
+    return _orig_array(*args, **kwargs)
+np.array = _array_allow_copy
 
 MODEL = Path(__file__).parent.parent / "model" / "model.bin"
 EVAL_DIR = Path(__file__).parent.parent / "data" / "dataset" / "github_readmes"
 
 
 def predict(model, text: str, threshold: float) -> tuple[str, float]:
-    result = model.predict(text, 2, 0)
-    probs = {}
-    for i in range(result.size()):
-        prob, label = result.get(i)
-        probs[label] = prob
-    ai_prob = probs.get("__label__ai", 0)
-    human_prob = probs.get("__label__human", 0)
+    text = text.replace("\n", " ")
+    labels, probs = model.predict(text, 2)
+    probs_map = dict(zip(labels, probs))
+    ai_prob = float(probs_map.get("__label__ai", 0))
+    human_prob = float(probs_map.get("__label__human", 0))
     label = "ai" if ai_prob >= threshold and ai_prob > human_prob else "human"
     return label, max(ai_prob, human_prob)
 

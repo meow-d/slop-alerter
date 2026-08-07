@@ -5,9 +5,11 @@ Requires a GITHUB_TOKEN in ml/.env (or env). Outputs:
   dataset/github_readmes/ai.jsonl       (train)
   dataset/github_readmes/ai_eval.jsonl  (holdout, ~10%)
 
-Discovery: github commit search for commits with the anthropic noreply email,
-which is what Claude Code bot commits use. A readme is kept only if EVERY
-commit touching it is Claude's -- repos with human-authored commits
+Discovery: github commit search for the Claude Code bot (anthropic noreply
+email / committer-name Claude) and for commits tagged with the
+"Session: claude-code:" marker, which Claude Code always adds to its commits
+even when committed under a human identity. A readme is kept only if EVERY
+commit touching it is Claude's -- repos with human-authored README commits
 (e.g. "Co-Authored-By: Claude") are rejected.
 
 Resumable: processed repos are recorded in dataset/github_readmes/.done.
@@ -29,8 +31,11 @@ DONE_FILE = DATA_DIR / ".done"
 SEARCH_QUERIES = [
     "committer-email:noreply@anthropic.com",
     "author-email:noreply@anthropic.com",
+    "committer-name:Claude",
+    "author-name:Claude",
+    '"Session: claude-code"',
 ]
-MAX_REPOS = int(os.environ.get("MAX_REPOS", "1500"))
+MAX_REPOS = int(os.environ.get("MAX_REPOS", "2000"))
 SEARCH_SLEEP = 3   # search API: 30 req/min with token
 REPO_SLEEP = 0.35  # core API: 5000 req/hr with token
 MIN_CHARS = 200
