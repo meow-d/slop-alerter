@@ -43,7 +43,7 @@ pnpm run build
   - [x] try rule-based approach
   - [x] try transformers/bert-based approach
   - [x] rerun fasttext training
-  - [ ] idk how to handle github and academic writing
+  - [x] handle github data
 - [x] extension
   - [x] setup
   - [x] preprocess (just combine adjacent `<p>`, and basic html formatting to markdown)
